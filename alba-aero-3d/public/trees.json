@@ -1,0 +1,1378 @@
+{
+  "enable_nature": true,
+  "count": 98,
+  "trees": [
+    {
+      "id": 1,
+      "variant": 1,
+      "tag": "courtyard_1",
+      "position": [
+        0.0,
+        4.92,
+        -79.0
+      ],
+      "height": 9.755,
+      "crown_radius": 1.953,
+      "scale": 1.0162,
+      "rotation_y_rad": 4.826
+    },
+    {
+      "id": 2,
+      "variant": 2,
+      "tag": "courtyard_1",
+      "position": [
+        3.2216,
+        4.88,
+        -86.9738
+      ],
+      "height": 10.11,
+      "crown_radius": 1.921,
+      "scale": 0.9361,
+      "rotation_y_rad": 6.1263
+    },
+    {
+      "id": 3,
+      "variant": 0,
+      "tag": "courtyard_1",
+      "position": [
+        0.5999,
+        4.88,
+        -70.4209
+      ],
+      "height": 7.798,
+      "crown_radius": 1.659,
+      "scale": 0.9748,
+      "rotation_y_rad": 1.7299
+    },
+    {
+      "id": 4,
+      "variant": 2,
+      "tag": "courtyard_1",
+      "position": [
+        -5.7872,
+        4.5,
+        -86.4073
+      ],
+      "height": 10.43,
+      "crown_radius": 1.982,
+      "scale": 0.9657,
+      "rotation_y_rad": 4.8334
+    },
+    {
+      "id": 5,
+      "variant": 0,
+      "tag": "courtyard_1",
+      "position": [
+        7.9717,
+        4.5,
+        -83.9812
+      ],
+      "height": 7.169,
+      "crown_radius": 1.525,
+      "scale": 0.8962,
+      "rotation_y_rad": 4.9923
+    },
+    {
+      "id": 6,
+      "variant": 1,
+      "tag": "courtyard_1",
+      "position": [
+        -3.9726,
+        4.5,
+        -70.4807
+      ],
+      "height": 9.573,
+      "crown_radius": 1.917,
+      "scale": 0.9972,
+      "rotation_y_rad": 5.303
+    },
+    {
+      "id": 7,
+      "variant": 2,
+      "tag": "courtyard_2",
+      "position": [
+        68.416,
+        4.92,
+        -39.5
+      ],
+      "height": 10.739,
+      "crown_radius": 2.04,
+      "scale": 0.9943,
+      "rotation_y_rad": 1.2044
+    },
+    {
+      "id": 8,
+      "variant": 0,
+      "tag": "courtyard_2",
+      "position": [
+        76.9323,
+        4.88,
+        -40.6969
+      ],
+      "height": 8.427,
+      "crown_radius": 1.793,
+      "scale": 1.0534,
+      "rotation_y_rad": 0.9928
+    },
+    {
+      "id": 9,
+      "variant": 1,
+      "tag": "courtyard_2",
+      "position": [
+        61.2863,
+        4.88,
+        -34.6909
+      ],
+      "height": 10.159,
+      "crown_radius": 2.034,
+      "scale": 1.0583,
+      "rotation_y_rad": 4.617
+    },
+    {
+      "id": 10,
+      "variant": 0,
+      "tag": "courtyard_2",
+      "position": [
+        71.9373,
+        4.5,
+        -48.2155
+      ],
+      "height": 7.35,
+      "crown_radius": 1.564,
+      "scale": 0.9187,
+      "rotation_y_rad": 3.9442
+    },
+    {
+      "id": 11,
+      "variant": 1,
+      "tag": "courtyard_2",
+      "position": [
+        76.7157,
+        4.5,
+        -35.087
+      ],
+      "height": 8.48,
+      "crown_radius": 1.698,
+      "scale": 0.8833,
+      "rotation_y_rad": 3.548
+    },
+    {
+      "id": 12,
+      "variant": 2,
+      "tag": "courtyard_2",
+      "position": [
+        59.0518,
+        4.5,
+        -38.6807
+      ],
+      "height": 9.941,
+      "crown_radius": 1.889,
+      "scale": 0.9205,
+      "rotation_y_rad": 1.5759
+    },
+    {
+      "id": 13,
+      "variant": 0,
+      "tag": "courtyard_3",
+      "position": [
+        68.416,
+        4.92,
+        39.5
+      ],
+      "height": 8.097,
+      "crown_radius": 1.723,
+      "scale": 1.0121,
+      "rotation_y_rad": 1.4983
+    },
+    {
+      "id": 14,
+      "variant": 1,
+      "tag": "courtyard_3",
+      "position": [
+        73.7107,
+        4.88,
+        46.2769
+      ],
+      "height": 9.95,
+      "crown_radius": 1.992,
+      "scale": 1.0364,
+      "rotation_y_rad": 0.9472
+    },
+    {
+      "id": 15,
+      "variant": 2,
+      "tag": "courtyard_3",
+      "position": [
+        60.6864,
+        4.88,
+        35.73
+      ],
+      "height": 11.055,
+      "crown_radius": 2.1,
+      "scale": 1.0236,
+      "rotation_y_rad": 3.6185
+    },
+    {
+      "id": 16,
+      "variant": 1,
+      "tag": "courtyard_3",
+      "position": [
+        77.7245,
+        4.5,
+        38.1918
+      ],
+      "height": 9.174,
+      "crown_radius": 1.837,
+      "scale": 0.9556,
+      "rotation_y_rad": 5.6143
+    },
+    {
+      "id": 17,
+      "variant": 2,
+      "tag": "courtyard_3",
+      "position": [
+        68.7441,
+        4.5,
+        48.8943
+      ],
+      "height": 11.083,
+      "crown_radius": 2.106,
+      "scale": 1.0262,
+      "rotation_y_rad": 2.3703
+    },
+    {
+      "id": 18,
+      "variant": 0,
+      "tag": "courtyard_3",
+      "position": [
+        63.0244,
+        4.5,
+        31.8
+      ],
+      "height": 6.627,
+      "crown_radius": 1.41,
+      "scale": 0.8284,
+      "rotation_y_rad": 3.6254
+    },
+    {
+      "id": 19,
+      "variant": 1,
+      "tag": "courtyard_4",
+      "position": [
+        0.0,
+        4.92,
+        79.0
+      ],
+      "height": 10.875,
+      "crown_radius": 2.177,
+      "scale": 1.1328,
+      "rotation_y_rad": 3.1539
+    },
+    {
+      "id": 20,
+      "variant": 2,
+      "tag": "courtyard_4",
+      "position": [
+        -3.2216,
+        4.88,
+        86.9738
+      ],
+      "height": 10.639,
+      "crown_radius": 2.021,
+      "scale": 0.9851,
+      "rotation_y_rad": 1.184
+    },
+    {
+      "id": 21,
+      "variant": 0,
+      "tag": "courtyard_4",
+      "position": [
+        -0.5999,
+        4.88,
+        70.4209
+      ],
+      "height": 7.427,
+      "crown_radius": 1.58,
+      "scale": 0.9283,
+      "rotation_y_rad": 1.1908
+    },
+    {
+      "id": 22,
+      "variant": 2,
+      "tag": "courtyard_4",
+      "position": [
+        5.7872,
+        4.5,
+        86.4073
+      ],
+      "height": 10.302,
+      "crown_radius": 1.957,
+      "scale": 0.9539,
+      "rotation_y_rad": 0.5141
+    },
+    {
+      "id": 23,
+      "variant": 0,
+      "tag": "courtyard_4",
+      "position": [
+        -7.9717,
+        4.5,
+        83.9812
+      ],
+      "height": 7.943,
+      "crown_radius": 1.69,
+      "scale": 0.9929,
+      "rotation_y_rad": 2.4638
+    },
+    {
+      "id": 24,
+      "variant": 1,
+      "tag": "courtyard_4",
+      "position": [
+        3.9726,
+        4.5,
+        70.4807
+      ],
+      "height": 9.916,
+      "crown_radius": 1.985,
+      "scale": 1.0329,
+      "rotation_y_rad": 5.7244
+    },
+    {
+      "id": 25,
+      "variant": 2,
+      "tag": "courtyard_5",
+      "position": [
+        -68.416,
+        4.92,
+        39.5
+      ],
+      "height": 10.583,
+      "crown_radius": 2.011,
+      "scale": 0.9799,
+      "rotation_y_rad": 4.4655
+    },
+    {
+      "id": 26,
+      "variant": 0,
+      "tag": "courtyard_5",
+      "position": [
+        -76.9323,
+        4.88,
+        40.6969
+      ],
+      "height": 8.511,
+      "crown_radius": 1.811,
+      "scale": 1.0639,
+      "rotation_y_rad": 3.1162
+    },
+    {
+      "id": 27,
+      "variant": 1,
+      "tag": "courtyard_5",
+      "position": [
+        -61.2863,
+        4.88,
+        34.6909
+      ],
+      "height": 9.555,
+      "crown_radius": 1.913,
+      "scale": 0.9953,
+      "rotation_y_rad": 6.1596
+    },
+    {
+      "id": 28,
+      "variant": 0,
+      "tag": "courtyard_5",
+      "position": [
+        -71.9373,
+        4.5,
+        48.2155
+      ],
+      "height": 8.008,
+      "crown_radius": 1.704,
+      "scale": 1.001,
+      "rotation_y_rad": 0.6841
+    },
+    {
+      "id": 29,
+      "variant": 1,
+      "tag": "courtyard_5",
+      "position": [
+        -76.7157,
+        4.5,
+        35.087
+      ],
+      "height": 8.301,
+      "crown_radius": 1.662,
+      "scale": 0.8646,
+      "rotation_y_rad": 2.4178
+    },
+    {
+      "id": 30,
+      "variant": 2,
+      "tag": "courtyard_5",
+      "position": [
+        -59.0518,
+        4.5,
+        38.6807
+      ],
+      "height": 10.784,
+      "crown_radius": 2.049,
+      "scale": 0.9986,
+      "rotation_y_rad": 0.2472
+    },
+    {
+      "id": 31,
+      "variant": 0,
+      "tag": "courtyard_6",
+      "position": [
+        -68.416,
+        4.92,
+        -39.5
+      ],
+      "height": 9.019,
+      "crown_radius": 1.919,
+      "scale": 1.1274,
+      "rotation_y_rad": 2.2482
+    },
+    {
+      "id": 32,
+      "variant": 1,
+      "tag": "courtyard_6",
+      "position": [
+        -73.7107,
+        4.88,
+        -46.2769
+      ],
+      "height": 8.929,
+      "crown_radius": 1.788,
+      "scale": 0.9301,
+      "rotation_y_rad": 5.44
+    },
+    {
+      "id": 33,
+      "variant": 2,
+      "tag": "courtyard_6",
+      "position": [
+        -60.6864,
+        4.88,
+        -35.73
+      ],
+      "height": 9.497,
+      "crown_radius": 1.804,
+      "scale": 0.8793,
+      "rotation_y_rad": 4.5654
+    },
+    {
+      "id": 34,
+      "variant": 1,
+      "tag": "courtyard_6",
+      "position": [
+        -77.7245,
+        4.5,
+        -38.1918
+      ],
+      "height": 9.232,
+      "crown_radius": 1.848,
+      "scale": 0.9617,
+      "rotation_y_rad": 3.6322
+    },
+    {
+      "id": 35,
+      "variant": 2,
+      "tag": "courtyard_6",
+      "position": [
+        -68.7441,
+        4.5,
+        -48.8943
+      ],
+      "height": 9.548,
+      "crown_radius": 1.814,
+      "scale": 0.8841,
+      "rotation_y_rad": 5.992
+    },
+    {
+      "id": 36,
+      "variant": 0,
+      "tag": "courtyard_6",
+      "position": [
+        -63.0244,
+        4.5,
+        -31.8
+      ],
+      "height": 7.406,
+      "crown_radius": 1.576,
+      "scale": 0.9257,
+      "rotation_y_rad": 4.1895
+    },
+    {
+      "id": 37,
+      "variant": 2,
+      "tag": "outer_ring",
+      "position": [
+        17.9149,
+        0.0,
+        -118.8575
+      ],
+      "height": 9.738,
+      "crown_radius": 1.85,
+      "scale": 0.9017,
+      "rotation_y_rad": 0.3385
+    },
+    {
+      "id": 38,
+      "variant": 0,
+      "tag": "outer_ring",
+      "position": [
+        26.747,
+        0.0,
+        -117.1863
+      ],
+      "height": 6.57,
+      "crown_radius": 1.398,
+      "scale": 0.8212,
+      "rotation_y_rad": 1.5883
+    },
+    {
+      "id": 39,
+      "variant": 1,
+      "tag": "outer_ring",
+      "position": [
+        35.4296,
+        0.0,
+        -114.8599
+      ],
+      "height": 9.602,
+      "crown_radius": 1.923,
+      "scale": 1.0002,
+      "rotation_y_rad": 1.017
+    },
+    {
+      "id": 40,
+      "variant": 2,
+      "tag": "outer_ring",
+      "position": [
+        43.914,
+        0.0,
+        -111.891
+      ],
+      "height": 9.404,
+      "crown_radius": 1.787,
+      "scale": 0.8707,
+      "rotation_y_rad": 2.8881
+    },
+    {
+      "id": 41,
+      "variant": 0,
+      "tag": "outer_ring",
+      "position": [
+        52.1528,
+        0.0,
+        -108.2965
+      ],
+      "height": 6.917,
+      "crown_radius": 1.472,
+      "scale": 0.8646,
+      "rotation_y_rad": 2.6575
+    },
+    {
+      "id": 42,
+      "variant": 1,
+      "tag": "outer_ring",
+      "position": [
+        60.1,
+        0.0,
+        -104.0963
+      ],
+      "height": 9.699,
+      "crown_radius": 1.942,
+      "scale": 1.0104,
+      "rotation_y_rad": 2.4525
+    },
+    {
+      "id": 43,
+      "variant": 2,
+      "tag": "outer_ring",
+      "position": [
+        67.7111,
+        0.0,
+        -99.3139
+      ],
+      "height": 9.364,
+      "crown_radius": 1.779,
+      "scale": 0.867,
+      "rotation_y_rad": 1.7009
+    },
+    {
+      "id": 44,
+      "variant": 0,
+      "tag": "outer_ring",
+      "position": [
+        74.9435,
+        0.0,
+        -93.9761
+      ],
+      "height": 7.265,
+      "crown_radius": 1.546,
+      "scale": 0.9082,
+      "rotation_y_rad": 2.3848
+    },
+    {
+      "id": 45,
+      "variant": 1,
+      "tag": "outer_ring",
+      "position": [
+        81.7568,
+        0.0,
+        -88.1128
+      ],
+      "height": 7.775,
+      "crown_radius": 1.557,
+      "scale": 0.8099,
+      "rotation_y_rad": 4.3766
+    },
+    {
+      "id": 46,
+      "variant": 2,
+      "tag": "outer_ring",
+      "position": [
+        88.1128,
+        0.0,
+        -81.7568
+      ],
+      "height": 9.538,
+      "crown_radius": 1.812,
+      "scale": 0.8832,
+      "rotation_y_rad": 2.5654
+    },
+    {
+      "id": 47,
+      "variant": 0,
+      "tag": "outer_ring",
+      "position": [
+        93.9761,
+        0.0,
+        -74.9435
+      ],
+      "height": 7.573,
+      "crown_radius": 1.611,
+      "scale": 0.9466,
+      "rotation_y_rad": 3.3152
+    },
+    {
+      "id": 48,
+      "variant": 1,
+      "tag": "outer_ring",
+      "position": [
+        111.891,
+        0.0,
+        -43.914
+      ],
+      "height": 10.178,
+      "crown_radius": 2.038,
+      "scale": 1.0602,
+      "rotation_y_rad": 0.2979
+    },
+    {
+      "id": 49,
+      "variant": 2,
+      "tag": "outer_ring",
+      "position": [
+        114.8599,
+        0.0,
+        -35.4296
+      ],
+      "height": 12.029,
+      "crown_radius": 2.285,
+      "scale": 1.1138,
+      "rotation_y_rad": 6.2051
+    },
+    {
+      "id": 50,
+      "variant": 0,
+      "tag": "outer_ring",
+      "position": [
+        117.1863,
+        0.0,
+        -26.747
+      ],
+      "height": 8.015,
+      "crown_radius": 1.705,
+      "scale": 1.0019,
+      "rotation_y_rad": 0.7346
+    },
+    {
+      "id": 51,
+      "variant": 1,
+      "tag": "outer_ring",
+      "position": [
+        118.8575,
+        0.0,
+        -17.9149
+      ],
+      "height": 9.686,
+      "crown_radius": 1.939,
+      "scale": 1.0089,
+      "rotation_y_rad": 0.6495
+    },
+    {
+      "id": 52,
+      "variant": 2,
+      "tag": "outer_ring",
+      "position": [
+        119.8639,
+        0.0,
+        -8.9826
+      ],
+      "height": 10.87,
+      "crown_radius": 2.065,
+      "scale": 1.0065,
+      "rotation_y_rad": 2.367
+    },
+    {
+      "id": 53,
+      "variant": 0,
+      "tag": "outer_ring",
+      "position": [
+        120.2,
+        0.0,
+        -0.0
+      ],
+      "height": 7.749,
+      "crown_radius": 1.649,
+      "scale": 0.9686,
+      "rotation_y_rad": 5.8915
+    },
+    {
+      "id": 54,
+      "variant": 1,
+      "tag": "outer_ring",
+      "position": [
+        119.8639,
+        0.0,
+        8.9826
+      ],
+      "height": 9.919,
+      "crown_radius": 1.986,
+      "scale": 1.0332,
+      "rotation_y_rad": 1.7063
+    },
+    {
+      "id": 55,
+      "variant": 2,
+      "tag": "outer_ring",
+      "position": [
+        118.8575,
+        0.0,
+        17.9149
+      ],
+      "height": 11.343,
+      "crown_radius": 2.155,
+      "scale": 1.0503,
+      "rotation_y_rad": 3.4737
+    },
+    {
+      "id": 56,
+      "variant": 0,
+      "tag": "outer_ring",
+      "position": [
+        117.1863,
+        0.0,
+        26.747
+      ],
+      "height": 6.977,
+      "crown_radius": 1.485,
+      "scale": 0.8721,
+      "rotation_y_rad": 0.673
+    },
+    {
+      "id": 57,
+      "variant": 2,
+      "tag": "outer_ring",
+      "position": [
+        81.7568,
+        0.0,
+        88.1128
+      ],
+      "height": 9.209,
+      "crown_radius": 1.75,
+      "scale": 0.8527,
+      "rotation_y_rad": 4.7955
+    },
+    {
+      "id": 58,
+      "variant": 0,
+      "tag": "outer_ring",
+      "position": [
+        74.9435,
+        0.0,
+        93.9761
+      ],
+      "height": 7.068,
+      "crown_radius": 1.504,
+      "scale": 0.8835,
+      "rotation_y_rad": 1.0683
+    },
+    {
+      "id": 59,
+      "variant": 1,
+      "tag": "outer_ring",
+      "position": [
+        67.7111,
+        0.0,
+        99.3139
+      ],
+      "height": 9.484,
+      "crown_radius": 1.899,
+      "scale": 0.9879,
+      "rotation_y_rad": 6.1638
+    },
+    {
+      "id": 60,
+      "variant": 2,
+      "tag": "outer_ring",
+      "position": [
+        60.1,
+        0.0,
+        104.0963
+      ],
+      "height": 9.363,
+      "crown_radius": 1.779,
+      "scale": 0.867,
+      "rotation_y_rad": 0.0836
+    },
+    {
+      "id": 61,
+      "variant": 0,
+      "tag": "outer_ring",
+      "position": [
+        52.1528,
+        0.0,
+        108.2965
+      ],
+      "height": 7.514,
+      "crown_radius": 1.599,
+      "scale": 0.9393,
+      "rotation_y_rad": 3.5497
+    },
+    {
+      "id": 62,
+      "variant": 1,
+      "tag": "outer_ring",
+      "position": [
+        43.914,
+        0.0,
+        111.891
+      ],
+      "height": 9.091,
+      "crown_radius": 1.82,
+      "scale": 0.9469,
+      "rotation_y_rad": 5.4422
+    },
+    {
+      "id": 63,
+      "variant": 2,
+      "tag": "outer_ring",
+      "position": [
+        35.4296,
+        0.0,
+        114.8599
+      ],
+      "height": 11.295,
+      "crown_radius": 2.146,
+      "scale": 1.0458,
+      "rotation_y_rad": 0.2458
+    },
+    {
+      "id": 64,
+      "variant": 0,
+      "tag": "outer_ring",
+      "position": [
+        26.747,
+        0.0,
+        117.1863
+      ],
+      "height": 6.683,
+      "crown_radius": 1.422,
+      "scale": 0.8354,
+      "rotation_y_rad": 3.1306
+    },
+    {
+      "id": 65,
+      "variant": 1,
+      "tag": "outer_ring",
+      "position": [
+        17.9149,
+        0.0,
+        118.8575
+      ],
+      "height": 8.794,
+      "crown_radius": 1.761,
+      "scale": 0.916,
+      "rotation_y_rad": 5.7575
+    },
+    {
+      "id": 66,
+      "variant": 2,
+      "tag": "outer_ring",
+      "position": [
+        -17.9149,
+        0.0,
+        118.8575
+      ],
+      "height": 9.529,
+      "crown_radius": 1.81,
+      "scale": 0.8823,
+      "rotation_y_rad": 1.183
+    },
+    {
+      "id": 67,
+      "variant": 0,
+      "tag": "outer_ring",
+      "position": [
+        -26.747,
+        0.0,
+        117.1863
+      ],
+      "height": 8.358,
+      "crown_radius": 1.778,
+      "scale": 1.0448,
+      "rotation_y_rad": 2.324
+    },
+    {
+      "id": 68,
+      "variant": 1,
+      "tag": "outer_ring",
+      "position": [
+        -35.4296,
+        0.0,
+        114.8599
+      ],
+      "height": 7.782,
+      "crown_radius": 1.558,
+      "scale": 0.8106,
+      "rotation_y_rad": 5.834
+    },
+    {
+      "id": 69,
+      "variant": 2,
+      "tag": "outer_ring",
+      "position": [
+        -43.914,
+        0.0,
+        111.891
+      ],
+      "height": 11.255,
+      "crown_radius": 2.138,
+      "scale": 1.0421,
+      "rotation_y_rad": 2.4151
+    },
+    {
+      "id": 70,
+      "variant": 0,
+      "tag": "outer_ring",
+      "position": [
+        -52.1528,
+        0.0,
+        108.2965
+      ],
+      "height": 8.952,
+      "crown_radius": 1.905,
+      "scale": 1.119,
+      "rotation_y_rad": 5.5152
+    },
+    {
+      "id": 71,
+      "variant": 1,
+      "tag": "outer_ring",
+      "position": [
+        -60.1,
+        0.0,
+        104.0963
+      ],
+      "height": 8.167,
+      "crown_radius": 1.635,
+      "scale": 0.8507,
+      "rotation_y_rad": 0.9736
+    },
+    {
+      "id": 72,
+      "variant": 2,
+      "tag": "outer_ring",
+      "position": [
+        -67.7111,
+        0.0,
+        99.3139
+      ],
+      "height": 9.047,
+      "crown_radius": 1.719,
+      "scale": 0.8377,
+      "rotation_y_rad": 4.7127
+    },
+    {
+      "id": 73,
+      "variant": 0,
+      "tag": "outer_ring",
+      "position": [
+        -74.9435,
+        0.0,
+        93.9761
+      ],
+      "height": 8.593,
+      "crown_radius": 1.828,
+      "scale": 1.0741,
+      "rotation_y_rad": 0.5579
+    },
+    {
+      "id": 74,
+      "variant": 1,
+      "tag": "outer_ring",
+      "position": [
+        -81.7568,
+        0.0,
+        88.1128
+      ],
+      "height": 9.577,
+      "crown_radius": 1.918,
+      "scale": 0.9976,
+      "rotation_y_rad": 4.6037
+    },
+    {
+      "id": 75,
+      "variant": 2,
+      "tag": "outer_ring",
+      "position": [
+        -88.1128,
+        0.0,
+        81.7568
+      ],
+      "height": 12.074,
+      "crown_radius": 2.294,
+      "scale": 1.118,
+      "rotation_y_rad": 3.1586
+    },
+    {
+      "id": 76,
+      "variant": 0,
+      "tag": "outer_ring",
+      "position": [
+        -93.9761,
+        0.0,
+        74.9435
+      ],
+      "height": 8.173,
+      "crown_radius": 1.739,
+      "scale": 1.0216,
+      "rotation_y_rad": 3.6035
+    },
+    {
+      "id": 77,
+      "variant": 1,
+      "tag": "outer_ring",
+      "position": [
+        -111.891,
+        0.0,
+        43.914
+      ],
+      "height": 9.748,
+      "crown_radius": 1.952,
+      "scale": 1.0155,
+      "rotation_y_rad": 2.3396
+    },
+    {
+      "id": 78,
+      "variant": 2,
+      "tag": "outer_ring",
+      "position": [
+        -114.8599,
+        0.0,
+        35.4296
+      ],
+      "height": 10.421,
+      "crown_radius": 1.98,
+      "scale": 0.9649,
+      "rotation_y_rad": 5.6017
+    },
+    {
+      "id": 79,
+      "variant": 0,
+      "tag": "outer_ring",
+      "position": [
+        -117.1863,
+        0.0,
+        26.747
+      ],
+      "height": 6.406,
+      "crown_radius": 1.363,
+      "scale": 0.8008,
+      "rotation_y_rad": 5.1495
+    },
+    {
+      "id": 80,
+      "variant": 1,
+      "tag": "outer_ring",
+      "position": [
+        -118.8575,
+        0.0,
+        17.9149
+      ],
+      "height": 8.068,
+      "crown_radius": 1.615,
+      "scale": 0.8404,
+      "rotation_y_rad": 4.6783
+    },
+    {
+      "id": 81,
+      "variant": 2,
+      "tag": "outer_ring",
+      "position": [
+        -119.8639,
+        0.0,
+        8.9826
+      ],
+      "height": 11.816,
+      "crown_radius": 2.245,
+      "scale": 1.0941,
+      "rotation_y_rad": 0.0459
+    },
+    {
+      "id": 82,
+      "variant": 0,
+      "tag": "outer_ring",
+      "position": [
+        -120.2,
+        0.0,
+        0.0
+      ],
+      "height": 7.465,
+      "crown_radius": 1.588,
+      "scale": 0.9331,
+      "rotation_y_rad": 4.823
+    },
+    {
+      "id": 83,
+      "variant": 1,
+      "tag": "outer_ring",
+      "position": [
+        -119.8639,
+        0.0,
+        -8.9826
+      ],
+      "height": 8.882,
+      "crown_radius": 1.778,
+      "scale": 0.9252,
+      "rotation_y_rad": 3.7773
+    },
+    {
+      "id": 84,
+      "variant": 2,
+      "tag": "outer_ring",
+      "position": [
+        -118.8575,
+        0.0,
+        -17.9149
+      ],
+      "height": 9.498,
+      "crown_radius": 1.805,
+      "scale": 0.8795,
+      "rotation_y_rad": 1.5024
+    },
+    {
+      "id": 85,
+      "variant": 0,
+      "tag": "outer_ring",
+      "position": [
+        -117.1863,
+        0.0,
+        -26.747
+      ],
+      "height": 8.013,
+      "crown_radius": 1.705,
+      "scale": 1.0016,
+      "rotation_y_rad": 0.3502
+    },
+    {
+      "id": 86,
+      "variant": 1,
+      "tag": "outer_ring",
+      "position": [
+        -114.8599,
+        0.0,
+        -35.4296
+      ],
+      "height": 8.013,
+      "crown_radius": 1.604,
+      "scale": 0.8346,
+      "rotation_y_rad": 5.4189
+    },
+    {
+      "id": 87,
+      "variant": 2,
+      "tag": "outer_ring",
+      "position": [
+        -111.891,
+        0.0,
+        -43.914
+      ],
+      "height": 9.518,
+      "crown_radius": 1.808,
+      "scale": 0.8813,
+      "rotation_y_rad": 2.7691
+    },
+    {
+      "id": 88,
+      "variant": 0,
+      "tag": "outer_ring",
+      "position": [
+        -93.9761,
+        0.0,
+        -74.9435
+      ],
+      "height": 7.582,
+      "crown_radius": 1.613,
+      "scale": 0.9477,
+      "rotation_y_rad": 1.7345
+    },
+    {
+      "id": 89,
+      "variant": 1,
+      "tag": "outer_ring",
+      "position": [
+        -88.1128,
+        0.0,
+        -81.7568
+      ],
+      "height": 9.808,
+      "crown_radius": 1.964,
+      "scale": 1.0217,
+      "rotation_y_rad": 1.0279
+    },
+    {
+      "id": 90,
+      "variant": 2,
+      "tag": "outer_ring",
+      "position": [
+        -81.7568,
+        0.0,
+        -88.1128
+      ],
+      "height": 11.244,
+      "crown_radius": 2.136,
+      "scale": 1.0411,
+      "rotation_y_rad": 3.1916
+    },
+    {
+      "id": 91,
+      "variant": 0,
+      "tag": "outer_ring",
+      "position": [
+        -74.9435,
+        0.0,
+        -93.9761
+      ],
+      "height": 7.927,
+      "crown_radius": 1.687,
+      "scale": 0.9909,
+      "rotation_y_rad": 2.346
+    },
+    {
+      "id": 92,
+      "variant": 1,
+      "tag": "outer_ring",
+      "position": [
+        -67.7111,
+        0.0,
+        -99.3139
+      ],
+      "height": 8.168,
+      "crown_radius": 1.635,
+      "scale": 0.8509,
+      "rotation_y_rad": 0.3564
+    },
+    {
+      "id": 93,
+      "variant": 2,
+      "tag": "outer_ring",
+      "position": [
+        -60.1,
+        0.0,
+        -104.0963
+      ],
+      "height": 9.018,
+      "crown_radius": 1.713,
+      "scale": 0.835,
+      "rotation_y_rad": 1.4419
+    },
+    {
+      "id": 94,
+      "variant": 0,
+      "tag": "outer_ring",
+      "position": [
+        -52.1528,
+        0.0,
+        -108.2965
+      ],
+      "height": 8.343,
+      "crown_radius": 1.775,
+      "scale": 1.0429,
+      "rotation_y_rad": 4.9705
+    },
+    {
+      "id": 95,
+      "variant": 1,
+      "tag": "outer_ring",
+      "position": [
+        -43.914,
+        0.0,
+        -111.891
+      ],
+      "height": 9.529,
+      "crown_radius": 1.908,
+      "scale": 0.9927,
+      "rotation_y_rad": 5.9165
+    },
+    {
+      "id": 96,
+      "variant": 2,
+      "tag": "outer_ring",
+      "position": [
+        -35.4296,
+        0.0,
+        -114.8599
+      ],
+      "height": 11.296,
+      "crown_radius": 2.146,
+      "scale": 1.0459,
+      "rotation_y_rad": 2.2055
+    },
+    {
+      "id": 97,
+      "variant": 0,
+      "tag": "outer_ring",
+      "position": [
+        -26.747,
+        0.0,
+        -117.1863
+      ],
+      "height": 7.642,
+      "crown_radius": 1.626,
+      "scale": 0.9553,
+      "rotation_y_rad": 5.9772
+    },
+    {
+      "id": 98,
+      "variant": 1,
+      "tag": "outer_ring",
+      "position": [
+        -17.9149,
+        0.0,
+        -118.8575
+      ],
+      "height": 7.681,
+      "crown_radius": 1.538,
+      "scale": 0.8001,
+      "rotation_y_rad": 1.5724
+    }
+  ]
+}

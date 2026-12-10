@@ -1,0 +1,8233 @@
+{
+  "stage": "D",
+  "enable_nature": true,
+  "coordinate_system": {
+    "engine": "Three.js",
+    "units": "meters",
+    "origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "axes": {
+      "+X": "East",
+      "+Y": "Up (ground = 0)",
+      "+Z": "South (-Z = North)"
+    },
+    "polar_convention": "Clockwise from North (-Z): x = r * sin(phi), z = -r * cos(phi)",
+    "blender_to_three": {
+      "three_x": "+blender_x",
+      "three_y": "+blender_z",
+      "three_z": "-blender_y"
+    }
+  },
+  "contour_verification": {
+    "contour_vertex_count": 200,
+    "perimeter_m": 1164.883,
+    "building_area_m2": 20857.1,
+    "dome_ground_area_m2": 49087.39,
+    "elevated_courtyards_area_m2": 3694.51,
+    "outdoor_ground_area_in_dome_m2": 28230.28,
+    "outdoor_total_area_incl_courtyards_m2": 31924.8,
+    "outdoor_ratio_ground_only": 0.5751,
+    "outdoor_ratio_incl_elevated_courtyards": 0.6504,
+    "hub_notch_radius_spec_m": 46.0,
+    "hub_notch_radius_measured_m": 46.001,
+    "hub_notch_radius_error_m": 0.001,
+    "lobe_radius_spec_m": 25.0,
+    "lobe_radius_measured_m": 25.0,
+    "lobe_radius_error_m": 0.0,
+    "lobe_tip_spec_m": 112.0,
+    "lobe_tip_measured_m": 112.0,
+    "lobe_tip_error_m": 0.0,
+    "neck_capsule_spec_width_m": 16.0,
+    "neck_interior_passage_width_measured_m": 16.0,
+    "neck_exterior_smin_fillet_waist_width_m": 18.448
+  },
+  "imac_g3_scale_comparison": {
+    "p5_fairy_height_units": 126.0,
+    "p5_imac_unscaled_units_w_h_d": [
+      195.0,
+      173.5,
+      152.9
+    ],
+    "p5_imac_to_fairy_height_ratio_unscaled": 1.377,
+    "p5_imac_to_fairy_height_ratio_1080p_max_scale_1_68": 2.313,
+    "three_fairy_height_m": 0.1,
+    "three_imac_real_size_m_w_h_d": [
+      0.38,
+      0.44,
+      0.45
+    ],
+    "three_imac_to_fairy_height_ratio": 4.4,
+    "relative_ratio_increase_vs_p5_unscaled": 3.2
+  },
+  "spawns": {
+    "spawn_1": [
+      14.3007,
+      0.0,
+      -28.0667
+    ],
+    "spawn_2": [
+      31.4568,
+      0.0,
+      -1.6486
+    ],
+    "factory_pad": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "zones": {
+    "zone_dome": {
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "zone_shape": "circle",
+      "radius": 125.0,
+      "indoor": false,
+      "display_name": "戶外"
+    },
+    "zone_building": {
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "zone_shape": "polygon",
+      "polygon_points": 200,
+      "indoor": true,
+      "display_name": "室內",
+      "polygon": [
+        [
+          0.0,
+          -46.0
+        ],
+        [
+          5.8424,
+          -45.9833
+        ],
+        [
+          11.633,
+          -46.6867
+        ],
+        [
+          16.8964,
+          -49.1194
+        ],
+        [
+          20.1393,
+          -53.8655
+        ],
+        [
+          20.4166,
+          -59.6686
+        ],
+        [
+          19.5596,
+          -65.4469
+        ],
+        [
+          18.7075,
+          -71.2264
+        ],
+        [
+          18.559,
+          -77.0609
+        ],
+        [
+          19.6348,
+          -82.7908
+        ],
+        [
+          22.0084,
+          -88.1157
+        ],
+        [
+          25.5508,
+          -92.7461
+        ],
+        [
+          30.0693,
+          -96.4301
+        ],
+        [
+          35.3182,
+          -98.9675
+        ],
+        [
+          41.012,
+          -100.2201
+        ],
+        [
+          46.8411,
+          -100.1199
+        ],
+        [
+          52.4886,
+          -98.6724
+        ],
+        [
+          57.6472,
+          -95.9563
+        ],
+        [
+          62.0365,
+          -92.1192
+        ],
+        [
+          65.4177,
+          -87.3698
+        ],
+        [
+          67.6069,
+          -81.9665
+        ],
+        [
+          68.4852,
+          -76.2031
+        ],
+        [
+          68.0048,
+          -70.3929
+        ],
+        [
+          66.1917,
+          -64.852
+        ],
+        [
+          63.1446,
+          -59.8817
+        ],
+        [
+          59.0292,
+          -55.7523
+        ],
+        [
+          54.0886,
+          -52.6515
+        ],
+        [
+          48.7248,
+          -50.3407
+        ],
+        [
+          43.2555,
+          -48.2845
+        ],
+        [
+          38.0598,
+          -45.6349
+        ],
+        [
+          34.5527,
+          -41.0815
+        ],
+        [
+          34.1734,
+          -35.3136
+        ],
+        [
+          36.0248,
+          -29.7905
+        ],
+        [
+          38.8364,
+          -24.6709
+        ],
+        [
+          41.742,
+          -19.6021
+        ],
+        [
+          44.9708,
+          -14.7383
+        ],
+        [
+          49.2493,
+          -10.8021
+        ],
+        [
+          54.7922,
+          -9.2289
+        ],
+        [
+          60.2577,
+          -11.08
+        ],
+        [
+          64.9608,
+          -14.5392
+        ],
+        [
+          69.4802,
+          -18.2425
+        ],
+        [
+          74.2997,
+          -21.5382
+        ],
+        [
+          79.6346,
+          -23.8904
+        ],
+        [
+          85.3681,
+          -24.9467
+        ],
+        [
+          91.1903,
+          -24.6463
+        ],
+        [
+          96.7847,
+          -23.0056
+        ],
+        [
+          101.847,
+          -20.1139
+        ],
+        [
+          106.1018,
+          -16.1283
+        ],
+        [
+          109.3179,
+          -11.2656
+        ],
+        [
+          111.3202,
+          -5.7902
+        ],
+        [
+          112.0,
+          -0.0
+        ],
+        [
+          111.3202,
+          5.7902
+        ],
+        [
+          109.3179,
+          11.2656
+        ],
+        [
+          106.1018,
+          16.1283
+        ],
+        [
+          101.847,
+          20.1139
+        ],
+        [
+          96.7847,
+          23.0056
+        ],
+        [
+          91.1903,
+          24.6463
+        ],
+        [
+          85.3681,
+          24.9467
+        ],
+        [
+          79.6346,
+          23.8904
+        ],
+        [
+          74.2997,
+          21.5382
+        ],
+        [
+          69.4802,
+          18.2425
+        ],
+        [
+          64.9608,
+          14.5392
+        ],
+        [
+          60.2577,
+          11.08
+        ],
+        [
+          54.7922,
+          9.2289
+        ],
+        [
+          49.2493,
+          10.8021
+        ],
+        [
+          44.9708,
+          14.7383
+        ],
+        [
+          41.742,
+          19.6021
+        ],
+        [
+          38.8364,
+          24.6709
+        ],
+        [
+          36.0248,
+          29.7905
+        ],
+        [
+          34.1734,
+          35.3136
+        ],
+        [
+          34.5527,
+          41.0815
+        ],
+        [
+          38.0598,
+          45.6349
+        ],
+        [
+          43.2555,
+          48.2845
+        ],
+        [
+          48.7248,
+          50.3407
+        ],
+        [
+          54.0886,
+          52.6515
+        ],
+        [
+          59.0292,
+          55.7523
+        ],
+        [
+          63.1446,
+          59.8817
+        ],
+        [
+          66.1917,
+          64.852
+        ],
+        [
+          68.0048,
+          70.3929
+        ],
+        [
+          68.4852,
+          76.2031
+        ],
+        [
+          67.6069,
+          81.9665
+        ],
+        [
+          65.4177,
+          87.3699
+        ],
+        [
+          62.0365,
+          92.1192
+        ],
+        [
+          57.6472,
+          95.9563
+        ],
+        [
+          52.4886,
+          98.6724
+        ],
+        [
+          46.8411,
+          100.1199
+        ],
+        [
+          41.012,
+          100.2201
+        ],
+        [
+          35.3182,
+          98.9675
+        ],
+        [
+          30.0693,
+          96.4301
+        ],
+        [
+          25.5508,
+          92.7461
+        ],
+        [
+          22.0084,
+          88.1157
+        ],
+        [
+          19.6348,
+          82.7908
+        ],
+        [
+          18.559,
+          77.0609
+        ],
+        [
+          18.7075,
+          71.2264
+        ],
+        [
+          19.5596,
+          65.4469
+        ],
+        [
+          20.4166,
+          59.6686
+        ],
+        [
+          20.1393,
+          53.8655
+        ],
+        [
+          16.8964,
+          49.1194
+        ],
+        [
+          11.633,
+          46.6867
+        ],
+        [
+          5.8424,
+          45.9833
+        ],
+        [
+          -0.0,
+          46.0
+        ],
+        [
+          -5.8424,
+          45.9833
+        ],
+        [
+          -11.633,
+          46.6867
+        ],
+        [
+          -16.8965,
+          49.1194
+        ],
+        [
+          -20.1393,
+          53.8655
+        ],
+        [
+          -20.4166,
+          59.6686
+        ],
+        [
+          -19.5596,
+          65.4469
+        ],
+        [
+          -18.7075,
+          71.2264
+        ],
+        [
+          -18.559,
+          77.0609
+        ],
+        [
+          -19.6348,
+          82.7908
+        ],
+        [
+          -22.0084,
+          88.1157
+        ],
+        [
+          -25.5508,
+          92.7461
+        ],
+        [
+          -30.0693,
+          96.4301
+        ],
+        [
+          -35.3182,
+          98.9675
+        ],
+        [
+          -41.012,
+          100.2201
+        ],
+        [
+          -46.8411,
+          100.1199
+        ],
+        [
+          -52.4886,
+          98.6724
+        ],
+        [
+          -57.6472,
+          95.9563
+        ],
+        [
+          -62.0365,
+          92.1192
+        ],
+        [
+          -65.4177,
+          87.3698
+        ],
+        [
+          -67.6069,
+          81.9665
+        ],
+        [
+          -68.4852,
+          76.2031
+        ],
+        [
+          -68.0048,
+          70.3929
+        ],
+        [
+          -66.1917,
+          64.852
+        ],
+        [
+          -63.1446,
+          59.8817
+        ],
+        [
+          -59.0292,
+          55.7523
+        ],
+        [
+          -54.0886,
+          52.6515
+        ],
+        [
+          -48.7248,
+          50.3407
+        ],
+        [
+          -43.2555,
+          48.2845
+        ],
+        [
+          -38.0598,
+          45.635
+        ],
+        [
+          -34.5527,
+          41.0815
+        ],
+        [
+          -34.1734,
+          35.3136
+        ],
+        [
+          -36.0248,
+          29.7905
+        ],
+        [
+          -38.8364,
+          24.6709
+        ],
+        [
+          -41.742,
+          19.6021
+        ],
+        [
+          -44.9708,
+          14.7383
+        ],
+        [
+          -49.2493,
+          10.8021
+        ],
+        [
+          -54.7922,
+          9.2289
+        ],
+        [
+          -60.2577,
+          11.08
+        ],
+        [
+          -64.9608,
+          14.5392
+        ],
+        [
+          -69.4802,
+          18.2425
+        ],
+        [
+          -74.2997,
+          21.5382
+        ],
+        [
+          -79.6346,
+          23.8904
+        ],
+        [
+          -85.3681,
+          24.9467
+        ],
+        [
+          -91.1903,
+          24.6463
+        ],
+        [
+          -96.7847,
+          23.0056
+        ],
+        [
+          -101.847,
+          20.1139
+        ],
+        [
+          -106.1018,
+          16.1283
+        ],
+        [
+          -109.3179,
+          11.2656
+        ],
+        [
+          -111.3202,
+          5.7902
+        ],
+        [
+          -112.0,
+          0.0
+        ],
+        [
+          -111.3202,
+          -5.7902
+        ],
+        [
+          -109.3179,
+          -11.2656
+        ],
+        [
+          -106.1018,
+          -16.1283
+        ],
+        [
+          -101.847,
+          -20.1139
+        ],
+        [
+          -96.7847,
+          -23.0056
+        ],
+        [
+          -91.1903,
+          -24.6463
+        ],
+        [
+          -85.3681,
+          -24.9467
+        ],
+        [
+          -79.6346,
+          -23.8904
+        ],
+        [
+          -74.2997,
+          -21.5382
+        ],
+        [
+          -69.4802,
+          -18.2425
+        ],
+        [
+          -64.9608,
+          -14.5392
+        ],
+        [
+          -60.2577,
+          -11.08
+        ],
+        [
+          -54.7922,
+          -9.2289
+        ],
+        [
+          -49.2493,
+          -10.8021
+        ],
+        [
+          -44.9708,
+          -14.7383
+        ],
+        [
+          -41.742,
+          -19.6021
+        ],
+        [
+          -38.8364,
+          -24.6709
+        ],
+        [
+          -36.0248,
+          -29.7905
+        ],
+        [
+          -34.1734,
+          -35.3136
+        ],
+        [
+          -34.5527,
+          -41.0815
+        ],
+        [
+          -38.0598,
+          -45.635
+        ],
+        [
+          -43.2555,
+          -48.2845
+        ],
+        [
+          -48.7248,
+          -50.3407
+        ],
+        [
+          -54.0886,
+          -52.6515
+        ],
+        [
+          -59.0292,
+          -55.7523
+        ],
+        [
+          -63.1446,
+          -59.8817
+        ],
+        [
+          -66.1917,
+          -64.852
+        ],
+        [
+          -68.0048,
+          -70.3929
+        ],
+        [
+          -68.4852,
+          -76.2031
+        ],
+        [
+          -67.6069,
+          -81.9665
+        ],
+        [
+          -65.4177,
+          -87.3699
+        ],
+        [
+          -62.0365,
+          -92.1192
+        ],
+        [
+          -57.6472,
+          -95.9563
+        ],
+        [
+          -52.4886,
+          -98.6724
+        ],
+        [
+          -46.8411,
+          -100.1199
+        ],
+        [
+          -41.012,
+          -100.2201
+        ],
+        [
+          -35.3182,
+          -98.9675
+        ],
+        [
+          -30.0693,
+          -96.4301
+        ],
+        [
+          -25.5508,
+          -92.7461
+        ],
+        [
+          -22.0084,
+          -88.1157
+        ],
+        [
+          -19.6348,
+          -82.7908
+        ],
+        [
+          -18.559,
+          -77.0609
+        ],
+        [
+          -18.7075,
+          -71.2264
+        ],
+        [
+          -19.5596,
+          -65.4469
+        ],
+        [
+          -20.4166,
+          -59.6686
+        ],
+        [
+          -20.1393,
+          -53.8655
+        ],
+        [
+          -16.8964,
+          -49.1194
+        ],
+        [
+          -11.633,
+          -46.6867
+        ],
+        [
+          -5.8424,
+          -45.9833
+        ]
+      ]
+    },
+    "zone_hub": {
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "zone_shape": "circle",
+      "radius": 46.0,
+      "indoor": true,
+      "display_name": "大廳"
+    },
+    "zone_lobe_1": {
+      "position": [
+        43.5,
+        0.0,
+        -75.3442
+      ],
+      "zone_shape": "circle",
+      "radius": 25.0,
+      "indoor": true,
+      "display_name": "屋 1"
+    },
+    "zone_neck_1": {
+      "position": [
+        27.0,
+        0.0,
+        -46.7654
+      ],
+      "zone_shape": "rect",
+      "size_x": 16.0,
+      "size_z": 16.0,
+      "yaw_deg": 30.0,
+      "indoor": true,
+      "display_name": "通道"
+    },
+    "zone_lobe_2": {
+      "position": [
+        87.0,
+        0.0,
+        -0.0
+      ],
+      "zone_shape": "circle",
+      "radius": 25.0,
+      "indoor": true,
+      "display_name": "屋 2"
+    },
+    "zone_neck_2": {
+      "position": [
+        54.0,
+        0.0,
+        -0.0
+      ],
+      "zone_shape": "rect",
+      "size_x": 16.0,
+      "size_z": 16.0,
+      "yaw_deg": 90.0,
+      "indoor": true,
+      "display_name": "通道"
+    },
+    "zone_lobe_3": {
+      "position": [
+        43.5,
+        0.0,
+        75.3442
+      ],
+      "zone_shape": "circle",
+      "radius": 25.0,
+      "indoor": true,
+      "display_name": "屋 3"
+    },
+    "zone_neck_3": {
+      "position": [
+        27.0,
+        0.0,
+        46.7654
+      ],
+      "zone_shape": "rect",
+      "size_x": 16.0,
+      "size_z": 16.0,
+      "yaw_deg": 150.0,
+      "indoor": true,
+      "display_name": "通道"
+    },
+    "zone_lobe_4": {
+      "position": [
+        -43.5,
+        0.0,
+        75.3442
+      ],
+      "zone_shape": "circle",
+      "radius": 25.0,
+      "indoor": true,
+      "display_name": "屋 4"
+    },
+    "zone_neck_4": {
+      "position": [
+        -27.0,
+        0.0,
+        46.7654
+      ],
+      "zone_shape": "rect",
+      "size_x": 16.0,
+      "size_z": 16.0,
+      "yaw_deg": 210.0,
+      "indoor": true,
+      "display_name": "通道"
+    },
+    "zone_lobe_5": {
+      "position": [
+        -87.0,
+        0.0,
+        0.0
+      ],
+      "zone_shape": "circle",
+      "radius": 25.0,
+      "indoor": true,
+      "display_name": "屋 5"
+    },
+    "zone_neck_5": {
+      "position": [
+        -54.0,
+        0.0,
+        0.0
+      ],
+      "zone_shape": "rect",
+      "size_x": 16.0,
+      "size_z": 16.0,
+      "yaw_deg": 270.0,
+      "indoor": true,
+      "display_name": "通道"
+    },
+    "zone_lobe_6": {
+      "position": [
+        -43.5,
+        0.0,
+        -75.3442
+      ],
+      "zone_shape": "circle",
+      "radius": 25.0,
+      "indoor": true,
+      "display_name": "屋 6"
+    },
+    "zone_neck_6": {
+      "position": [
+        -27.0,
+        0.0,
+        -46.7654
+      ],
+      "zone_shape": "rect",
+      "size_x": 16.0,
+      "size_z": 16.0,
+      "yaw_deg": 330.0,
+      "indoor": true,
+      "display_name": "通道"
+    },
+    "zone_courtyard_1": {
+      "position": [
+        0.0,
+        4.5,
+        -79.0
+      ],
+      "zone_shape": "circle",
+      "radius": 14.0,
+      "y": 4.5,
+      "indoor": false,
+      "display_name": "戶外中庭"
+    },
+    "zone_courtyard_2": {
+      "position": [
+        68.416,
+        4.5,
+        -39.5
+      ],
+      "zone_shape": "circle",
+      "radius": 14.0,
+      "y": 4.5,
+      "indoor": false,
+      "display_name": "戶外中庭"
+    },
+    "zone_courtyard_3": {
+      "position": [
+        68.416,
+        4.5,
+        39.5
+      ],
+      "zone_shape": "circle",
+      "radius": 14.0,
+      "y": 4.5,
+      "indoor": false,
+      "display_name": "戶外中庭"
+    },
+    "zone_courtyard_4": {
+      "position": [
+        0.0,
+        4.5,
+        79.0
+      ],
+      "zone_shape": "circle",
+      "radius": 14.0,
+      "y": 4.5,
+      "indoor": false,
+      "display_name": "戶外中庭"
+    },
+    "zone_courtyard_5": {
+      "position": [
+        -68.416,
+        4.5,
+        39.5
+      ],
+      "zone_shape": "circle",
+      "radius": 14.0,
+      "y": 4.5,
+      "indoor": false,
+      "display_name": "戶外中庭"
+    },
+    "zone_courtyard_6": {
+      "position": [
+        -68.416,
+        4.5,
+        -39.5
+      ],
+      "zone_shape": "circle",
+      "radius": 14.0,
+      "y": 4.5,
+      "indoor": false,
+      "display_name": "戶外中庭"
+    }
+  },
+  "lights_count": 80,
+  "lights": [
+    {
+      "name": "light_hub_01",
+      "position": [
+        0.0,
+        20.5,
+        0.0
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 2.8,
+      "range": 42.0
+    },
+    {
+      "name": "light_hub_02",
+      "position": [
+        0.0,
+        30.0,
+        0.0
+      ],
+      "type": "point",
+      "color": "cool",
+      "intensity_hint": 2.4,
+      "range": 48.0
+    },
+    {
+      "name": "light_hub_03",
+      "position": [
+        0.0,
+        5.2,
+        -28.0
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.5,
+      "range": 22.0
+    },
+    {
+      "name": "light_hub_04",
+      "position": [
+        27.9307,
+        5.2,
+        -27.9307
+      ],
+      "type": "point",
+      "color": "cool",
+      "intensity_hint": 1.5,
+      "range": 22.0
+    },
+    {
+      "name": "light_hub_05",
+      "position": [
+        28.0,
+        5.2,
+        -0.0
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.5,
+      "range": 22.0
+    },
+    {
+      "name": "light_hub_06",
+      "position": [
+        27.9307,
+        5.2,
+        27.9307
+      ],
+      "type": "point",
+      "color": "cool",
+      "intensity_hint": 1.5,
+      "range": 22.0
+    },
+    {
+      "name": "light_hub_07",
+      "position": [
+        0.0,
+        5.2,
+        28.0
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.5,
+      "range": 22.0
+    },
+    {
+      "name": "light_hub_08",
+      "position": [
+        -27.9307,
+        5.2,
+        27.9307
+      ],
+      "type": "point",
+      "color": "cool",
+      "intensity_hint": 1.5,
+      "range": 22.0
+    },
+    {
+      "name": "light_hub_09",
+      "position": [
+        -28.0,
+        5.2,
+        0.0
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.5,
+      "range": 22.0
+    },
+    {
+      "name": "light_hub_10",
+      "position": [
+        -27.9307,
+        5.2,
+        -27.9307
+      ],
+      "type": "point",
+      "color": "cool",
+      "intensity_hint": 1.5,
+      "range": 22.0
+    },
+    {
+      "name": "light_neck_1",
+      "position": [
+        27.5,
+        7.5,
+        -47.6314
+      ],
+      "type": "point",
+      "color": "cool",
+      "intensity_hint": 1.6,
+      "range": 20.0
+    },
+    {
+      "name": "light_lobe1_1",
+      "position": [
+        43.5,
+        14.5,
+        -75.3442
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 2.5,
+      "range": 28.0
+    },
+    {
+      "name": "light_lobe1_2",
+      "position": [
+        43.5,
+        5.5,
+        -75.3442
+      ],
+      "type": "point",
+      "color": "cool",
+      "intensity_hint": 1.8,
+      "range": 22.0
+    },
+    {
+      "name": "light_lobe1_3",
+      "position": [
+        51.75,
+        8.2,
+        -89.6336
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.3,
+      "range": 16.0
+    },
+    {
+      "name": "light_lobe1_4",
+      "position": [
+        57.7894,
+        8.2,
+        -67.0942
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.3,
+      "range": 16.0
+    },
+    {
+      "name": "light_lobe1_5",
+      "position": [
+        35.25,
+        8.2,
+        -61.0548
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.3,
+      "range": 16.0
+    },
+    {
+      "name": "light_lobe1_6",
+      "position": [
+        29.2106,
+        8.2,
+        -83.5942
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.3,
+      "range": 16.0
+    },
+    {
+      "name": "light_neck_2",
+      "position": [
+        55.0,
+        7.5,
+        -0.0
+      ],
+      "type": "point",
+      "color": "cool",
+      "intensity_hint": 1.6,
+      "range": 20.0
+    },
+    {
+      "name": "light_lobe2_1",
+      "position": [
+        87.0,
+        14.5,
+        -0.0
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 2.5,
+      "range": 28.0
+    },
+    {
+      "name": "light_lobe2_2",
+      "position": [
+        87.0,
+        5.5,
+        -0.0
+      ],
+      "type": "point",
+      "color": "cool",
+      "intensity_hint": 1.8,
+      "range": 22.0
+    },
+    {
+      "name": "light_lobe2_3",
+      "position": [
+        103.5,
+        8.2,
+        -0.0
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.3,
+      "range": 16.0
+    },
+    {
+      "name": "light_lobe2_4",
+      "position": [
+        87.0,
+        8.2,
+        16.5
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.3,
+      "range": 16.0
+    },
+    {
+      "name": "light_lobe2_5",
+      "position": [
+        70.5,
+        8.2,
+        -0.0
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.3,
+      "range": 16.0
+    },
+    {
+      "name": "light_lobe2_6",
+      "position": [
+        87.0,
+        8.2,
+        -16.5
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.3,
+      "range": 16.0
+    },
+    {
+      "name": "light_neck_3",
+      "position": [
+        27.5,
+        7.5,
+        47.6314
+      ],
+      "type": "point",
+      "color": "cool",
+      "intensity_hint": 1.6,
+      "range": 20.0
+    },
+    {
+      "name": "light_lobe3_1",
+      "position": [
+        43.5,
+        14.5,
+        75.3442
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 2.5,
+      "range": 28.0
+    },
+    {
+      "name": "light_lobe3_2",
+      "position": [
+        43.5,
+        5.5,
+        75.3442
+      ],
+      "type": "point",
+      "color": "cool",
+      "intensity_hint": 1.8,
+      "range": 22.0
+    },
+    {
+      "name": "light_lobe3_3",
+      "position": [
+        51.75,
+        8.2,
+        89.6336
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.3,
+      "range": 16.0
+    },
+    {
+      "name": "light_lobe3_4",
+      "position": [
+        29.2106,
+        8.2,
+        83.5942
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.3,
+      "range": 16.0
+    },
+    {
+      "name": "light_lobe3_5",
+      "position": [
+        35.25,
+        8.2,
+        61.0548
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.3,
+      "range": 16.0
+    },
+    {
+      "name": "light_lobe3_6",
+      "position": [
+        57.7894,
+        8.2,
+        67.0942
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.3,
+      "range": 16.0
+    },
+    {
+      "name": "light_neck_4",
+      "position": [
+        -27.5,
+        7.5,
+        47.6314
+      ],
+      "type": "point",
+      "color": "cool",
+      "intensity_hint": 1.6,
+      "range": 20.0
+    },
+    {
+      "name": "light_lobe4_1",
+      "position": [
+        -43.5,
+        14.5,
+        75.3442
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 2.5,
+      "range": 28.0
+    },
+    {
+      "name": "light_lobe4_2",
+      "position": [
+        -43.5,
+        5.5,
+        75.3442
+      ],
+      "type": "point",
+      "color": "cool",
+      "intensity_hint": 1.8,
+      "range": 22.0
+    },
+    {
+      "name": "light_lobe4_3",
+      "position": [
+        -51.75,
+        8.2,
+        89.6336
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.3,
+      "range": 16.0
+    },
+    {
+      "name": "light_lobe4_4",
+      "position": [
+        -57.7894,
+        8.2,
+        67.0942
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.3,
+      "range": 16.0
+    },
+    {
+      "name": "light_lobe4_5",
+      "position": [
+        -35.25,
+        8.2,
+        61.0548
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.3,
+      "range": 16.0
+    },
+    {
+      "name": "light_lobe4_6",
+      "position": [
+        -29.2106,
+        8.2,
+        83.5942
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.3,
+      "range": 16.0
+    },
+    {
+      "name": "light_neck_5",
+      "position": [
+        -55.0,
+        7.5,
+        0.0
+      ],
+      "type": "point",
+      "color": "cool",
+      "intensity_hint": 1.6,
+      "range": 20.0
+    },
+    {
+      "name": "light_lobe5_1",
+      "position": [
+        -87.0,
+        14.5,
+        0.0
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 2.5,
+      "range": 28.0
+    },
+    {
+      "name": "light_lobe5_2",
+      "position": [
+        -87.0,
+        5.5,
+        0.0
+      ],
+      "type": "point",
+      "color": "cool",
+      "intensity_hint": 1.8,
+      "range": 22.0
+    },
+    {
+      "name": "light_lobe5_3",
+      "position": [
+        -103.5,
+        8.2,
+        0.0
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.3,
+      "range": 16.0
+    },
+    {
+      "name": "light_lobe5_4",
+      "position": [
+        -87.0,
+        8.2,
+        -16.5
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.3,
+      "range": 16.0
+    },
+    {
+      "name": "light_lobe5_5",
+      "position": [
+        -70.5,
+        8.2,
+        0.0
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.3,
+      "range": 16.0
+    },
+    {
+      "name": "light_lobe5_6",
+      "position": [
+        -87.0,
+        8.2,
+        16.5
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.3,
+      "range": 16.0
+    },
+    {
+      "name": "light_neck_6",
+      "position": [
+        -27.5,
+        7.5,
+        -47.6314
+      ],
+      "type": "point",
+      "color": "cool",
+      "intensity_hint": 1.6,
+      "range": 20.0
+    },
+    {
+      "name": "light_lobe6_1",
+      "position": [
+        -43.5,
+        14.5,
+        -75.3442
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 2.5,
+      "range": 28.0
+    },
+    {
+      "name": "light_lobe6_2",
+      "position": [
+        -43.5,
+        5.5,
+        -75.3442
+      ],
+      "type": "point",
+      "color": "cool",
+      "intensity_hint": 1.8,
+      "range": 22.0
+    },
+    {
+      "name": "light_lobe6_3",
+      "position": [
+        -51.75,
+        8.2,
+        -89.6336
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.3,
+      "range": 16.0
+    },
+    {
+      "name": "light_lobe6_4",
+      "position": [
+        -29.2106,
+        8.2,
+        -83.5942
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.3,
+      "range": 16.0
+    },
+    {
+      "name": "light_lobe6_5",
+      "position": [
+        -35.25,
+        8.2,
+        -61.0548
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.3,
+      "range": 16.0
+    },
+    {
+      "name": "light_lobe6_6",
+      "position": [
+        -57.7894,
+        8.2,
+        -67.0942
+      ],
+      "type": "point",
+      "color": "warm",
+      "intensity_hint": 1.3,
+      "range": 16.0
+    },
+    {
+      "name": "light_courtyard_01",
+      "position": [
+        0.0,
+        8.6,
+        -91.6
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.7,
+      "range": 22.0
+    },
+    {
+      "name": "light_courtyard_02",
+      "position": [
+        6.3,
+        8.6,
+        -68.0881
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.7,
+      "range": 22.0
+    },
+    {
+      "name": "light_courtyard_03",
+      "position": [
+        79.3279,
+        8.6,
+        -45.8
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.7,
+      "range": 22.0
+    },
+    {
+      "name": "light_courtyard_04",
+      "position": [
+        62.116,
+        8.6,
+        -28.5881
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.7,
+      "range": 22.0
+    },
+    {
+      "name": "light_courtyard_05",
+      "position": [
+        79.3279,
+        8.6,
+        45.8
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.7,
+      "range": 22.0
+    },
+    {
+      "name": "light_courtyard_06",
+      "position": [
+        55.816,
+        8.6,
+        39.5
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.7,
+      "range": 22.0
+    },
+    {
+      "name": "light_courtyard_07",
+      "position": [
+        0.0,
+        8.6,
+        91.6
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.7,
+      "range": 22.0
+    },
+    {
+      "name": "light_courtyard_08",
+      "position": [
+        -6.3,
+        8.6,
+        68.0881
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.7,
+      "range": 22.0
+    },
+    {
+      "name": "light_courtyard_09",
+      "position": [
+        -79.3279,
+        8.6,
+        45.8
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.7,
+      "range": 22.0
+    },
+    {
+      "name": "light_courtyard_10",
+      "position": [
+        -62.116,
+        8.6,
+        28.5881
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.7,
+      "range": 22.0
+    },
+    {
+      "name": "light_courtyard_11",
+      "position": [
+        -79.3279,
+        8.6,
+        -45.8
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.7,
+      "range": 22.0
+    },
+    {
+      "name": "light_courtyard_12",
+      "position": [
+        -55.816,
+        8.6,
+        -39.5
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.7,
+      "range": 22.0
+    },
+    {
+      "name": "light_ring_01",
+      "position": [
+        22.4354,
+        4.7,
+        -112.7903
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.8,
+      "range": 26.0
+    },
+    {
+      "name": "light_ring_02",
+      "position": [
+        63.8906,
+        4.7,
+        -95.619
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.8,
+      "range": 26.0
+    },
+    {
+      "name": "light_ring_03",
+      "position": [
+        95.619,
+        4.7,
+        -63.8906
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.8,
+      "range": 26.0
+    },
+    {
+      "name": "light_ring_04",
+      "position": [
+        112.7903,
+        4.7,
+        -22.4354
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.8,
+      "range": 26.0
+    },
+    {
+      "name": "light_ring_05",
+      "position": [
+        112.7903,
+        4.7,
+        22.4354
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.8,
+      "range": 26.0
+    },
+    {
+      "name": "light_ring_06",
+      "position": [
+        95.619,
+        4.7,
+        63.8906
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.8,
+      "range": 26.0
+    },
+    {
+      "name": "light_ring_07",
+      "position": [
+        63.8906,
+        4.7,
+        95.619
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.8,
+      "range": 26.0
+    },
+    {
+      "name": "light_ring_08",
+      "position": [
+        22.4354,
+        4.7,
+        112.7903
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.8,
+      "range": 26.0
+    },
+    {
+      "name": "light_ring_09",
+      "position": [
+        -22.4354,
+        4.7,
+        112.7903
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.8,
+      "range": 26.0
+    },
+    {
+      "name": "light_ring_10",
+      "position": [
+        -63.8906,
+        4.7,
+        95.619
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.8,
+      "range": 26.0
+    },
+    {
+      "name": "light_ring_11",
+      "position": [
+        -95.619,
+        4.7,
+        63.8906
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.8,
+      "range": 26.0
+    },
+    {
+      "name": "light_ring_12",
+      "position": [
+        -112.7903,
+        4.7,
+        22.4354
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.8,
+      "range": 26.0
+    },
+    {
+      "name": "light_ring_13",
+      "position": [
+        -112.7903,
+        4.7,
+        -22.4354
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.8,
+      "range": 26.0
+    },
+    {
+      "name": "light_ring_14",
+      "position": [
+        -95.619,
+        4.7,
+        -63.8906
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.8,
+      "range": 26.0
+    },
+    {
+      "name": "light_ring_15",
+      "position": [
+        -63.8906,
+        4.7,
+        -95.619
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.8,
+      "range": 26.0
+    },
+    {
+      "name": "light_ring_16",
+      "position": [
+        -22.4354,
+        4.7,
+        -112.7903
+      ],
+      "type": "street",
+      "color": "warm",
+      "intensity_hint": 1.8,
+      "range": 26.0
+    }
+  ],
+  "ramps": [
+    {
+      "courtyard": 1,
+      "notch_deg": 0.0,
+      "width_m": 3.0,
+      "length_m": 78.924,
+      "grade": 0.05702,
+      "slope_ratio": "1:17.54",
+      "min_clearance_to_exterior_wall_m": 2.914
+    },
+    {
+      "courtyard": 2,
+      "notch_deg": 60.0,
+      "width_m": 3.0,
+      "length_m": 78.924,
+      "grade": 0.05702,
+      "slope_ratio": "1:17.54",
+      "min_clearance_to_exterior_wall_m": 2.914
+    },
+    {
+      "courtyard": 3,
+      "notch_deg": 120.0,
+      "width_m": 3.0,
+      "length_m": 78.924,
+      "grade": 0.05702,
+      "slope_ratio": "1:17.54",
+      "min_clearance_to_exterior_wall_m": 2.914
+    },
+    {
+      "courtyard": 4,
+      "notch_deg": 180.0,
+      "width_m": 3.0,
+      "length_m": 78.924,
+      "grade": 0.05702,
+      "slope_ratio": "1:17.54",
+      "min_clearance_to_exterior_wall_m": 2.914
+    },
+    {
+      "courtyard": 5,
+      "notch_deg": 240.0,
+      "width_m": 3.0,
+      "length_m": 78.924,
+      "grade": 0.05702,
+      "slope_ratio": "1:17.54",
+      "min_clearance_to_exterior_wall_m": 2.914
+    },
+    {
+      "courtyard": 6,
+      "notch_deg": 300.0,
+      "width_m": 3.0,
+      "length_m": 78.924,
+      "grade": 0.05702,
+      "slope_ratio": "1:17.54",
+      "min_clearance_to_exterior_wall_m": 2.914
+    }
+  ],
+  "desks_count": 192,
+  "desks": [
+    {
+      "deskId": 1,
+      "lobe": 1,
+      "floor": 1,
+      "room": 1,
+      "slot_j": 1,
+      "desk": [
+        61.2535,
+        0.0,
+        -85.5942
+      ],
+      "usb": [
+        61.3124,
+        1.1853,
+        -85.6282
+      ],
+      "front": [
+        53.8923,
+        0.0,
+        -81.3442
+      ]
+    },
+    {
+      "deskId": 2,
+      "lobe": 1,
+      "floor": 1,
+      "room": 2,
+      "slot_j": 2,
+      "desk": [
+        64.0,
+        0.0,
+        -75.3442
+      ],
+      "usb": [
+        64.0679,
+        1.1853,
+        -75.3442
+      ],
+      "front": [
+        55.5,
+        0.0,
+        -75.3442
+      ]
+    },
+    {
+      "deskId": 3,
+      "lobe": 1,
+      "floor": 1,
+      "room": 3,
+      "slot_j": 3,
+      "desk": [
+        61.2535,
+        0.0,
+        -65.0942
+      ],
+      "usb": [
+        61.3124,
+        1.1853,
+        -65.0602
+      ],
+      "front": [
+        53.8923,
+        0.0,
+        -69.3442
+      ]
+    },
+    {
+      "deskId": 4,
+      "lobe": 1,
+      "floor": 1,
+      "room": 4,
+      "slot_j": 5,
+      "desk": [
+        43.5,
+        0.0,
+        -54.8442
+      ],
+      "usb": [
+        43.5,
+        1.1853,
+        -54.7763
+      ],
+      "front": [
+        43.5,
+        0.0,
+        -63.3442
+      ]
+    },
+    {
+      "deskId": 5,
+      "lobe": 1,
+      "floor": 1,
+      "room": 5,
+      "slot_j": 7,
+      "desk": [
+        25.7465,
+        0.0,
+        -65.0942
+      ],
+      "usb": [
+        25.6876,
+        1.1853,
+        -65.0602
+      ],
+      "front": [
+        33.1077,
+        0.0,
+        -69.3442
+      ]
+    },
+    {
+      "deskId": 6,
+      "lobe": 1,
+      "floor": 1,
+      "room": 6,
+      "slot_j": 9,
+      "desk": [
+        25.7465,
+        0.0,
+        -85.5942
+      ],
+      "usb": [
+        25.6876,
+        1.1853,
+        -85.6282
+      ],
+      "front": [
+        33.1077,
+        0.0,
+        -81.3442
+      ]
+    },
+    {
+      "deskId": 7,
+      "lobe": 1,
+      "floor": 1,
+      "room": 7,
+      "slot_j": 10,
+      "desk": [
+        33.25,
+        0.0,
+        -93.0977
+      ],
+      "usb": [
+        33.216,
+        1.1853,
+        -93.1566
+      ],
+      "front": [
+        37.5,
+        0.0,
+        -85.7365
+      ]
+    },
+    {
+      "deskId": 8,
+      "lobe": 1,
+      "floor": 1,
+      "room": 8,
+      "slot_j": 11,
+      "desk": [
+        43.5,
+        0.0,
+        -95.8442
+      ],
+      "usb": [
+        43.5,
+        1.1853,
+        -95.9122
+      ],
+      "front": [
+        43.5,
+        0.0,
+        -87.3442
+      ]
+    },
+    {
+      "deskId": 9,
+      "lobe": 1,
+      "floor": 2,
+      "room": 1,
+      "slot_j": 1,
+      "desk": [
+        61.2535,
+        4.5,
+        -85.5942
+      ],
+      "usb": [
+        61.3124,
+        5.6853,
+        -85.6282
+      ],
+      "front": [
+        53.8923,
+        4.5,
+        -81.3442
+      ]
+    },
+    {
+      "deskId": 10,
+      "lobe": 1,
+      "floor": 2,
+      "room": 2,
+      "slot_j": 2,
+      "desk": [
+        64.0,
+        4.5,
+        -75.3442
+      ],
+      "usb": [
+        64.0679,
+        5.6853,
+        -75.3442
+      ],
+      "front": [
+        55.5,
+        4.5,
+        -75.3442
+      ]
+    },
+    {
+      "deskId": 11,
+      "lobe": 1,
+      "floor": 2,
+      "room": 3,
+      "slot_j": 3,
+      "desk": [
+        61.2535,
+        4.5,
+        -65.0942
+      ],
+      "usb": [
+        61.3124,
+        5.6853,
+        -65.0602
+      ],
+      "front": [
+        53.8923,
+        4.5,
+        -69.3442
+      ]
+    },
+    {
+      "deskId": 12,
+      "lobe": 1,
+      "floor": 2,
+      "room": 4,
+      "slot_j": 5,
+      "desk": [
+        43.5,
+        4.5,
+        -54.8442
+      ],
+      "usb": [
+        43.5,
+        5.6853,
+        -54.7763
+      ],
+      "front": [
+        43.5,
+        4.5,
+        -63.3442
+      ]
+    },
+    {
+      "deskId": 13,
+      "lobe": 1,
+      "floor": 2,
+      "room": 5,
+      "slot_j": 7,
+      "desk": [
+        25.7465,
+        4.5,
+        -65.0942
+      ],
+      "usb": [
+        25.6876,
+        5.6853,
+        -65.0602
+      ],
+      "front": [
+        33.1077,
+        4.5,
+        -69.3442
+      ]
+    },
+    {
+      "deskId": 14,
+      "lobe": 1,
+      "floor": 2,
+      "room": 6,
+      "slot_j": 9,
+      "desk": [
+        25.7465,
+        4.5,
+        -85.5942
+      ],
+      "usb": [
+        25.6876,
+        5.6853,
+        -85.6282
+      ],
+      "front": [
+        33.1077,
+        4.5,
+        -81.3442
+      ]
+    },
+    {
+      "deskId": 15,
+      "lobe": 1,
+      "floor": 2,
+      "room": 7,
+      "slot_j": 10,
+      "desk": [
+        33.25,
+        4.5,
+        -93.0977
+      ],
+      "usb": [
+        33.216,
+        5.6853,
+        -93.1566
+      ],
+      "front": [
+        37.5,
+        4.5,
+        -85.7365
+      ]
+    },
+    {
+      "deskId": 16,
+      "lobe": 1,
+      "floor": 2,
+      "room": 8,
+      "slot_j": 11,
+      "desk": [
+        43.5,
+        4.5,
+        -95.8442
+      ],
+      "usb": [
+        43.5,
+        5.6853,
+        -95.9122
+      ],
+      "front": [
+        43.5,
+        4.5,
+        -87.3442
+      ]
+    },
+    {
+      "deskId": 17,
+      "lobe": 1,
+      "floor": 3,
+      "room": 1,
+      "slot_j": 1,
+      "desk": [
+        61.2535,
+        9.0,
+        -85.5942
+      ],
+      "usb": [
+        61.3124,
+        10.1853,
+        -85.6282
+      ],
+      "front": [
+        53.8923,
+        9.0,
+        -81.3442
+      ]
+    },
+    {
+      "deskId": 18,
+      "lobe": 1,
+      "floor": 3,
+      "room": 2,
+      "slot_j": 2,
+      "desk": [
+        64.0,
+        9.0,
+        -75.3442
+      ],
+      "usb": [
+        64.0679,
+        10.1853,
+        -75.3442
+      ],
+      "front": [
+        55.5,
+        9.0,
+        -75.3442
+      ]
+    },
+    {
+      "deskId": 19,
+      "lobe": 1,
+      "floor": 3,
+      "room": 3,
+      "slot_j": 3,
+      "desk": [
+        61.2535,
+        9.0,
+        -65.0942
+      ],
+      "usb": [
+        61.3124,
+        10.1853,
+        -65.0602
+      ],
+      "front": [
+        53.8923,
+        9.0,
+        -69.3442
+      ]
+    },
+    {
+      "deskId": 20,
+      "lobe": 1,
+      "floor": 3,
+      "room": 4,
+      "slot_j": 5,
+      "desk": [
+        43.5,
+        9.0,
+        -54.8442
+      ],
+      "usb": [
+        43.5,
+        10.1853,
+        -54.7763
+      ],
+      "front": [
+        43.5,
+        9.0,
+        -63.3442
+      ]
+    },
+    {
+      "deskId": 21,
+      "lobe": 1,
+      "floor": 3,
+      "room": 5,
+      "slot_j": 7,
+      "desk": [
+        25.7465,
+        9.0,
+        -65.0942
+      ],
+      "usb": [
+        25.6876,
+        10.1853,
+        -65.0602
+      ],
+      "front": [
+        33.1077,
+        9.0,
+        -69.3442
+      ]
+    },
+    {
+      "deskId": 22,
+      "lobe": 1,
+      "floor": 3,
+      "room": 6,
+      "slot_j": 9,
+      "desk": [
+        25.7465,
+        9.0,
+        -85.5942
+      ],
+      "usb": [
+        25.6876,
+        10.1853,
+        -85.6282
+      ],
+      "front": [
+        33.1077,
+        9.0,
+        -81.3442
+      ]
+    },
+    {
+      "deskId": 23,
+      "lobe": 1,
+      "floor": 3,
+      "room": 7,
+      "slot_j": 10,
+      "desk": [
+        33.25,
+        9.0,
+        -93.0977
+      ],
+      "usb": [
+        33.216,
+        10.1853,
+        -93.1566
+      ],
+      "front": [
+        37.5,
+        9.0,
+        -85.7365
+      ]
+    },
+    {
+      "deskId": 24,
+      "lobe": 1,
+      "floor": 3,
+      "room": 8,
+      "slot_j": 11,
+      "desk": [
+        43.5,
+        9.0,
+        -95.8442
+      ],
+      "usb": [
+        43.5,
+        10.1853,
+        -95.9122
+      ],
+      "front": [
+        43.5,
+        9.0,
+        -87.3442
+      ]
+    },
+    {
+      "deskId": 25,
+      "lobe": 1,
+      "floor": 4,
+      "room": 1,
+      "slot_j": 1,
+      "desk": [
+        61.2535,
+        13.5,
+        -85.5942
+      ],
+      "usb": [
+        61.3124,
+        14.6853,
+        -85.6282
+      ],
+      "front": [
+        53.8923,
+        13.5,
+        -81.3442
+      ]
+    },
+    {
+      "deskId": 26,
+      "lobe": 1,
+      "floor": 4,
+      "room": 2,
+      "slot_j": 2,
+      "desk": [
+        64.0,
+        13.5,
+        -75.3442
+      ],
+      "usb": [
+        64.0679,
+        14.6853,
+        -75.3442
+      ],
+      "front": [
+        55.5,
+        13.5,
+        -75.3442
+      ]
+    },
+    {
+      "deskId": 27,
+      "lobe": 1,
+      "floor": 4,
+      "room": 3,
+      "slot_j": 3,
+      "desk": [
+        61.2535,
+        13.5,
+        -65.0942
+      ],
+      "usb": [
+        61.3124,
+        14.6853,
+        -65.0602
+      ],
+      "front": [
+        53.8923,
+        13.5,
+        -69.3442
+      ]
+    },
+    {
+      "deskId": 28,
+      "lobe": 1,
+      "floor": 4,
+      "room": 4,
+      "slot_j": 5,
+      "desk": [
+        43.5,
+        13.5,
+        -54.8442
+      ],
+      "usb": [
+        43.5,
+        14.6853,
+        -54.7763
+      ],
+      "front": [
+        43.5,
+        13.5,
+        -63.3442
+      ]
+    },
+    {
+      "deskId": 29,
+      "lobe": 1,
+      "floor": 4,
+      "room": 5,
+      "slot_j": 7,
+      "desk": [
+        25.7465,
+        13.5,
+        -65.0942
+      ],
+      "usb": [
+        25.6876,
+        14.6853,
+        -65.0602
+      ],
+      "front": [
+        33.1077,
+        13.5,
+        -69.3442
+      ]
+    },
+    {
+      "deskId": 30,
+      "lobe": 1,
+      "floor": 4,
+      "room": 6,
+      "slot_j": 9,
+      "desk": [
+        25.7465,
+        13.5,
+        -85.5942
+      ],
+      "usb": [
+        25.6876,
+        14.6853,
+        -85.6282
+      ],
+      "front": [
+        33.1077,
+        13.5,
+        -81.3442
+      ]
+    },
+    {
+      "deskId": 31,
+      "lobe": 1,
+      "floor": 4,
+      "room": 7,
+      "slot_j": 10,
+      "desk": [
+        33.25,
+        13.5,
+        -93.0977
+      ],
+      "usb": [
+        33.216,
+        14.6853,
+        -93.1566
+      ],
+      "front": [
+        37.5,
+        13.5,
+        -85.7365
+      ]
+    },
+    {
+      "deskId": 32,
+      "lobe": 1,
+      "floor": 4,
+      "room": 8,
+      "slot_j": 11,
+      "desk": [
+        43.5,
+        13.5,
+        -95.8442
+      ],
+      "usb": [
+        43.5,
+        14.6853,
+        -95.9122
+      ],
+      "front": [
+        43.5,
+        13.5,
+        -87.3442
+      ]
+    },
+    {
+      "deskId": 33,
+      "lobe": 2,
+      "floor": 1,
+      "room": 1,
+      "slot_j": 1,
+      "desk": [
+        104.7535,
+        0.0,
+        10.25
+      ],
+      "usb": [
+        104.8124,
+        1.1853,
+        10.284
+      ],
+      "front": [
+        97.3923,
+        0.0,
+        6.0
+      ]
+    },
+    {
+      "deskId": 34,
+      "lobe": 2,
+      "floor": 1,
+      "room": 2,
+      "slot_j": 2,
+      "desk": [
+        97.25,
+        0.0,
+        17.7535
+      ],
+      "usb": [
+        97.284,
+        1.1853,
+        17.8124
+      ],
+      "front": [
+        93.0,
+        0.0,
+        10.3923
+      ]
+    },
+    {
+      "deskId": 35,
+      "lobe": 2,
+      "floor": 1,
+      "room": 3,
+      "slot_j": 3,
+      "desk": [
+        87.0,
+        0.0,
+        20.5
+      ],
+      "usb": [
+        87.0,
+        1.1853,
+        20.5679
+      ],
+      "front": [
+        87.0,
+        0.0,
+        12.0
+      ]
+    },
+    {
+      "deskId": 36,
+      "lobe": 2,
+      "floor": 1,
+      "room": 4,
+      "slot_j": 5,
+      "desk": [
+        69.2465,
+        0.0,
+        10.25
+      ],
+      "usb": [
+        69.1876,
+        1.1853,
+        10.284
+      ],
+      "front": [
+        76.6077,
+        0.0,
+        6.0
+      ]
+    },
+    {
+      "deskId": 37,
+      "lobe": 2,
+      "floor": 1,
+      "room": 5,
+      "slot_j": 7,
+      "desk": [
+        69.2465,
+        0.0,
+        -10.25
+      ],
+      "usb": [
+        69.1876,
+        1.1853,
+        -10.284
+      ],
+      "front": [
+        76.6077,
+        0.0,
+        -6.0
+      ]
+    },
+    {
+      "deskId": 38,
+      "lobe": 2,
+      "floor": 1,
+      "room": 6,
+      "slot_j": 9,
+      "desk": [
+        87.0,
+        0.0,
+        -20.5
+      ],
+      "usb": [
+        87.0,
+        1.1853,
+        -20.5679
+      ],
+      "front": [
+        87.0,
+        0.0,
+        -12.0
+      ]
+    },
+    {
+      "deskId": 39,
+      "lobe": 2,
+      "floor": 1,
+      "room": 7,
+      "slot_j": 10,
+      "desk": [
+        97.25,
+        0.0,
+        -17.7535
+      ],
+      "usb": [
+        97.284,
+        1.1853,
+        -17.8124
+      ],
+      "front": [
+        93.0,
+        0.0,
+        -10.3923
+      ]
+    },
+    {
+      "deskId": 40,
+      "lobe": 2,
+      "floor": 1,
+      "room": 8,
+      "slot_j": 11,
+      "desk": [
+        104.7535,
+        0.0,
+        -10.25
+      ],
+      "usb": [
+        104.8124,
+        1.1853,
+        -10.284
+      ],
+      "front": [
+        97.3923,
+        0.0,
+        -6.0
+      ]
+    },
+    {
+      "deskId": 41,
+      "lobe": 2,
+      "floor": 2,
+      "room": 1,
+      "slot_j": 1,
+      "desk": [
+        104.7535,
+        4.5,
+        10.25
+      ],
+      "usb": [
+        104.8124,
+        5.6853,
+        10.284
+      ],
+      "front": [
+        97.3923,
+        4.5,
+        6.0
+      ]
+    },
+    {
+      "deskId": 42,
+      "lobe": 2,
+      "floor": 2,
+      "room": 2,
+      "slot_j": 2,
+      "desk": [
+        97.25,
+        4.5,
+        17.7535
+      ],
+      "usb": [
+        97.284,
+        5.6853,
+        17.8124
+      ],
+      "front": [
+        93.0,
+        4.5,
+        10.3923
+      ]
+    },
+    {
+      "deskId": 43,
+      "lobe": 2,
+      "floor": 2,
+      "room": 3,
+      "slot_j": 3,
+      "desk": [
+        87.0,
+        4.5,
+        20.5
+      ],
+      "usb": [
+        87.0,
+        5.6853,
+        20.5679
+      ],
+      "front": [
+        87.0,
+        4.5,
+        12.0
+      ]
+    },
+    {
+      "deskId": 44,
+      "lobe": 2,
+      "floor": 2,
+      "room": 4,
+      "slot_j": 5,
+      "desk": [
+        69.2465,
+        4.5,
+        10.25
+      ],
+      "usb": [
+        69.1876,
+        5.6853,
+        10.284
+      ],
+      "front": [
+        76.6077,
+        4.5,
+        6.0
+      ]
+    },
+    {
+      "deskId": 45,
+      "lobe": 2,
+      "floor": 2,
+      "room": 5,
+      "slot_j": 7,
+      "desk": [
+        69.2465,
+        4.5,
+        -10.25
+      ],
+      "usb": [
+        69.1876,
+        5.6853,
+        -10.284
+      ],
+      "front": [
+        76.6077,
+        4.5,
+        -6.0
+      ]
+    },
+    {
+      "deskId": 46,
+      "lobe": 2,
+      "floor": 2,
+      "room": 6,
+      "slot_j": 9,
+      "desk": [
+        87.0,
+        4.5,
+        -20.5
+      ],
+      "usb": [
+        87.0,
+        5.6853,
+        -20.5679
+      ],
+      "front": [
+        87.0,
+        4.5,
+        -12.0
+      ]
+    },
+    {
+      "deskId": 47,
+      "lobe": 2,
+      "floor": 2,
+      "room": 7,
+      "slot_j": 10,
+      "desk": [
+        97.25,
+        4.5,
+        -17.7535
+      ],
+      "usb": [
+        97.284,
+        5.6853,
+        -17.8124
+      ],
+      "front": [
+        93.0,
+        4.5,
+        -10.3923
+      ]
+    },
+    {
+      "deskId": 48,
+      "lobe": 2,
+      "floor": 2,
+      "room": 8,
+      "slot_j": 11,
+      "desk": [
+        104.7535,
+        4.5,
+        -10.25
+      ],
+      "usb": [
+        104.8124,
+        5.6853,
+        -10.284
+      ],
+      "front": [
+        97.3923,
+        4.5,
+        -6.0
+      ]
+    },
+    {
+      "deskId": 49,
+      "lobe": 2,
+      "floor": 3,
+      "room": 1,
+      "slot_j": 1,
+      "desk": [
+        104.7535,
+        9.0,
+        10.25
+      ],
+      "usb": [
+        104.8124,
+        10.1853,
+        10.284
+      ],
+      "front": [
+        97.3923,
+        9.0,
+        6.0
+      ]
+    },
+    {
+      "deskId": 50,
+      "lobe": 2,
+      "floor": 3,
+      "room": 2,
+      "slot_j": 2,
+      "desk": [
+        97.25,
+        9.0,
+        17.7535
+      ],
+      "usb": [
+        97.284,
+        10.1853,
+        17.8124
+      ],
+      "front": [
+        93.0,
+        9.0,
+        10.3923
+      ]
+    },
+    {
+      "deskId": 51,
+      "lobe": 2,
+      "floor": 3,
+      "room": 3,
+      "slot_j": 3,
+      "desk": [
+        87.0,
+        9.0,
+        20.5
+      ],
+      "usb": [
+        87.0,
+        10.1853,
+        20.5679
+      ],
+      "front": [
+        87.0,
+        9.0,
+        12.0
+      ]
+    },
+    {
+      "deskId": 52,
+      "lobe": 2,
+      "floor": 3,
+      "room": 4,
+      "slot_j": 5,
+      "desk": [
+        69.2465,
+        9.0,
+        10.25
+      ],
+      "usb": [
+        69.1876,
+        10.1853,
+        10.284
+      ],
+      "front": [
+        76.6077,
+        9.0,
+        6.0
+      ]
+    },
+    {
+      "deskId": 53,
+      "lobe": 2,
+      "floor": 3,
+      "room": 5,
+      "slot_j": 7,
+      "desk": [
+        69.2465,
+        9.0,
+        -10.25
+      ],
+      "usb": [
+        69.1876,
+        10.1853,
+        -10.284
+      ],
+      "front": [
+        76.6077,
+        9.0,
+        -6.0
+      ]
+    },
+    {
+      "deskId": 54,
+      "lobe": 2,
+      "floor": 3,
+      "room": 6,
+      "slot_j": 9,
+      "desk": [
+        87.0,
+        9.0,
+        -20.5
+      ],
+      "usb": [
+        87.0,
+        10.1853,
+        -20.5679
+      ],
+      "front": [
+        87.0,
+        9.0,
+        -12.0
+      ]
+    },
+    {
+      "deskId": 55,
+      "lobe": 2,
+      "floor": 3,
+      "room": 7,
+      "slot_j": 10,
+      "desk": [
+        97.25,
+        9.0,
+        -17.7535
+      ],
+      "usb": [
+        97.284,
+        10.1853,
+        -17.8124
+      ],
+      "front": [
+        93.0,
+        9.0,
+        -10.3923
+      ]
+    },
+    {
+      "deskId": 56,
+      "lobe": 2,
+      "floor": 3,
+      "room": 8,
+      "slot_j": 11,
+      "desk": [
+        104.7535,
+        9.0,
+        -10.25
+      ],
+      "usb": [
+        104.8124,
+        10.1853,
+        -10.284
+      ],
+      "front": [
+        97.3923,
+        9.0,
+        -6.0
+      ]
+    },
+    {
+      "deskId": 57,
+      "lobe": 2,
+      "floor": 4,
+      "room": 1,
+      "slot_j": 1,
+      "desk": [
+        104.7535,
+        13.5,
+        10.25
+      ],
+      "usb": [
+        104.8124,
+        14.6853,
+        10.284
+      ],
+      "front": [
+        97.3923,
+        13.5,
+        6.0
+      ]
+    },
+    {
+      "deskId": 58,
+      "lobe": 2,
+      "floor": 4,
+      "room": 2,
+      "slot_j": 2,
+      "desk": [
+        97.25,
+        13.5,
+        17.7535
+      ],
+      "usb": [
+        97.284,
+        14.6853,
+        17.8124
+      ],
+      "front": [
+        93.0,
+        13.5,
+        10.3923
+      ]
+    },
+    {
+      "deskId": 59,
+      "lobe": 2,
+      "floor": 4,
+      "room": 3,
+      "slot_j": 3,
+      "desk": [
+        87.0,
+        13.5,
+        20.5
+      ],
+      "usb": [
+        87.0,
+        14.6853,
+        20.5679
+      ],
+      "front": [
+        87.0,
+        13.5,
+        12.0
+      ]
+    },
+    {
+      "deskId": 60,
+      "lobe": 2,
+      "floor": 4,
+      "room": 4,
+      "slot_j": 5,
+      "desk": [
+        69.2465,
+        13.5,
+        10.25
+      ],
+      "usb": [
+        69.1876,
+        14.6853,
+        10.284
+      ],
+      "front": [
+        76.6077,
+        13.5,
+        6.0
+      ]
+    },
+    {
+      "deskId": 61,
+      "lobe": 2,
+      "floor": 4,
+      "room": 5,
+      "slot_j": 7,
+      "desk": [
+        69.2465,
+        13.5,
+        -10.25
+      ],
+      "usb": [
+        69.1876,
+        14.6853,
+        -10.284
+      ],
+      "front": [
+        76.6077,
+        13.5,
+        -6.0
+      ]
+    },
+    {
+      "deskId": 62,
+      "lobe": 2,
+      "floor": 4,
+      "room": 6,
+      "slot_j": 9,
+      "desk": [
+        87.0,
+        13.5,
+        -20.5
+      ],
+      "usb": [
+        87.0,
+        14.6853,
+        -20.5679
+      ],
+      "front": [
+        87.0,
+        13.5,
+        -12.0
+      ]
+    },
+    {
+      "deskId": 63,
+      "lobe": 2,
+      "floor": 4,
+      "room": 7,
+      "slot_j": 10,
+      "desk": [
+        97.25,
+        13.5,
+        -17.7535
+      ],
+      "usb": [
+        97.284,
+        14.6853,
+        -17.8124
+      ],
+      "front": [
+        93.0,
+        13.5,
+        -10.3923
+      ]
+    },
+    {
+      "deskId": 64,
+      "lobe": 2,
+      "floor": 4,
+      "room": 8,
+      "slot_j": 11,
+      "desk": [
+        104.7535,
+        13.5,
+        -10.25
+      ],
+      "usb": [
+        104.8124,
+        14.6853,
+        -10.284
+      ],
+      "front": [
+        97.3923,
+        13.5,
+        -6.0
+      ]
+    },
+    {
+      "deskId": 65,
+      "lobe": 3,
+      "floor": 1,
+      "room": 1,
+      "slot_j": 1,
+      "desk": [
+        43.5,
+        0.0,
+        95.8442
+      ],
+      "usb": [
+        43.5,
+        1.1853,
+        95.9122
+      ],
+      "front": [
+        43.5,
+        0.0,
+        87.3442
+      ]
+    },
+    {
+      "deskId": 66,
+      "lobe": 3,
+      "floor": 1,
+      "room": 2,
+      "slot_j": 2,
+      "desk": [
+        33.25,
+        0.0,
+        93.0977
+      ],
+      "usb": [
+        33.216,
+        1.1853,
+        93.1566
+      ],
+      "front": [
+        37.5,
+        0.0,
+        85.7365
+      ]
+    },
+    {
+      "deskId": 67,
+      "lobe": 3,
+      "floor": 1,
+      "room": 3,
+      "slot_j": 3,
+      "desk": [
+        25.7465,
+        0.0,
+        85.5942
+      ],
+      "usb": [
+        25.6876,
+        1.1853,
+        85.6282
+      ],
+      "front": [
+        33.1077,
+        0.0,
+        81.3442
+      ]
+    },
+    {
+      "deskId": 68,
+      "lobe": 3,
+      "floor": 1,
+      "room": 4,
+      "slot_j": 5,
+      "desk": [
+        25.7465,
+        0.0,
+        65.0942
+      ],
+      "usb": [
+        25.6876,
+        1.1853,
+        65.0602
+      ],
+      "front": [
+        33.1077,
+        0.0,
+        69.3442
+      ]
+    },
+    {
+      "deskId": 69,
+      "lobe": 3,
+      "floor": 1,
+      "room": 5,
+      "slot_j": 7,
+      "desk": [
+        43.5,
+        0.0,
+        54.8442
+      ],
+      "usb": [
+        43.5,
+        1.1853,
+        54.7763
+      ],
+      "front": [
+        43.5,
+        0.0,
+        63.3442
+      ]
+    },
+    {
+      "deskId": 70,
+      "lobe": 3,
+      "floor": 1,
+      "room": 6,
+      "slot_j": 9,
+      "desk": [
+        61.2535,
+        0.0,
+        65.0942
+      ],
+      "usb": [
+        61.3124,
+        1.1853,
+        65.0602
+      ],
+      "front": [
+        53.8923,
+        0.0,
+        69.3442
+      ]
+    },
+    {
+      "deskId": 71,
+      "lobe": 3,
+      "floor": 1,
+      "room": 7,
+      "slot_j": 10,
+      "desk": [
+        64.0,
+        0.0,
+        75.3442
+      ],
+      "usb": [
+        64.0679,
+        1.1853,
+        75.3442
+      ],
+      "front": [
+        55.5,
+        0.0,
+        75.3442
+      ]
+    },
+    {
+      "deskId": 72,
+      "lobe": 3,
+      "floor": 1,
+      "room": 8,
+      "slot_j": 11,
+      "desk": [
+        61.2535,
+        0.0,
+        85.5942
+      ],
+      "usb": [
+        61.3124,
+        1.1853,
+        85.6282
+      ],
+      "front": [
+        53.8923,
+        0.0,
+        81.3442
+      ]
+    },
+    {
+      "deskId": 73,
+      "lobe": 3,
+      "floor": 2,
+      "room": 1,
+      "slot_j": 1,
+      "desk": [
+        43.5,
+        4.5,
+        95.8442
+      ],
+      "usb": [
+        43.5,
+        5.6853,
+        95.9122
+      ],
+      "front": [
+        43.5,
+        4.5,
+        87.3442
+      ]
+    },
+    {
+      "deskId": 74,
+      "lobe": 3,
+      "floor": 2,
+      "room": 2,
+      "slot_j": 2,
+      "desk": [
+        33.25,
+        4.5,
+        93.0977
+      ],
+      "usb": [
+        33.216,
+        5.6853,
+        93.1566
+      ],
+      "front": [
+        37.5,
+        4.5,
+        85.7365
+      ]
+    },
+    {
+      "deskId": 75,
+      "lobe": 3,
+      "floor": 2,
+      "room": 3,
+      "slot_j": 3,
+      "desk": [
+        25.7465,
+        4.5,
+        85.5942
+      ],
+      "usb": [
+        25.6876,
+        5.6853,
+        85.6282
+      ],
+      "front": [
+        33.1077,
+        4.5,
+        81.3442
+      ]
+    },
+    {
+      "deskId": 76,
+      "lobe": 3,
+      "floor": 2,
+      "room": 4,
+      "slot_j": 5,
+      "desk": [
+        25.7465,
+        4.5,
+        65.0942
+      ],
+      "usb": [
+        25.6876,
+        5.6853,
+        65.0602
+      ],
+      "front": [
+        33.1077,
+        4.5,
+        69.3442
+      ]
+    },
+    {
+      "deskId": 77,
+      "lobe": 3,
+      "floor": 2,
+      "room": 5,
+      "slot_j": 7,
+      "desk": [
+        43.5,
+        4.5,
+        54.8442
+      ],
+      "usb": [
+        43.5,
+        5.6853,
+        54.7763
+      ],
+      "front": [
+        43.5,
+        4.5,
+        63.3442
+      ]
+    },
+    {
+      "deskId": 78,
+      "lobe": 3,
+      "floor": 2,
+      "room": 6,
+      "slot_j": 9,
+      "desk": [
+        61.2535,
+        4.5,
+        65.0942
+      ],
+      "usb": [
+        61.3124,
+        5.6853,
+        65.0602
+      ],
+      "front": [
+        53.8923,
+        4.5,
+        69.3442
+      ]
+    },
+    {
+      "deskId": 79,
+      "lobe": 3,
+      "floor": 2,
+      "room": 7,
+      "slot_j": 10,
+      "desk": [
+        64.0,
+        4.5,
+        75.3442
+      ],
+      "usb": [
+        64.0679,
+        5.6853,
+        75.3442
+      ],
+      "front": [
+        55.5,
+        4.5,
+        75.3442
+      ]
+    },
+    {
+      "deskId": 80,
+      "lobe": 3,
+      "floor": 2,
+      "room": 8,
+      "slot_j": 11,
+      "desk": [
+        61.2535,
+        4.5,
+        85.5942
+      ],
+      "usb": [
+        61.3124,
+        5.6853,
+        85.6282
+      ],
+      "front": [
+        53.8923,
+        4.5,
+        81.3442
+      ]
+    },
+    {
+      "deskId": 81,
+      "lobe": 3,
+      "floor": 3,
+      "room": 1,
+      "slot_j": 1,
+      "desk": [
+        43.5,
+        9.0,
+        95.8442
+      ],
+      "usb": [
+        43.5,
+        10.1853,
+        95.9122
+      ],
+      "front": [
+        43.5,
+        9.0,
+        87.3442
+      ]
+    },
+    {
+      "deskId": 82,
+      "lobe": 3,
+      "floor": 3,
+      "room": 2,
+      "slot_j": 2,
+      "desk": [
+        33.25,
+        9.0,
+        93.0977
+      ],
+      "usb": [
+        33.216,
+        10.1853,
+        93.1566
+      ],
+      "front": [
+        37.5,
+        9.0,
+        85.7365
+      ]
+    },
+    {
+      "deskId": 83,
+      "lobe": 3,
+      "floor": 3,
+      "room": 3,
+      "slot_j": 3,
+      "desk": [
+        25.7465,
+        9.0,
+        85.5942
+      ],
+      "usb": [
+        25.6876,
+        10.1853,
+        85.6282
+      ],
+      "front": [
+        33.1077,
+        9.0,
+        81.3442
+      ]
+    },
+    {
+      "deskId": 84,
+      "lobe": 3,
+      "floor": 3,
+      "room": 4,
+      "slot_j": 5,
+      "desk": [
+        25.7465,
+        9.0,
+        65.0942
+      ],
+      "usb": [
+        25.6876,
+        10.1853,
+        65.0602
+      ],
+      "front": [
+        33.1077,
+        9.0,
+        69.3442
+      ]
+    },
+    {
+      "deskId": 85,
+      "lobe": 3,
+      "floor": 3,
+      "room": 5,
+      "slot_j": 7,
+      "desk": [
+        43.5,
+        9.0,
+        54.8442
+      ],
+      "usb": [
+        43.5,
+        10.1853,
+        54.7763
+      ],
+      "front": [
+        43.5,
+        9.0,
+        63.3442
+      ]
+    },
+    {
+      "deskId": 86,
+      "lobe": 3,
+      "floor": 3,
+      "room": 6,
+      "slot_j": 9,
+      "desk": [
+        61.2535,
+        9.0,
+        65.0942
+      ],
+      "usb": [
+        61.3124,
+        10.1853,
+        65.0602
+      ],
+      "front": [
+        53.8923,
+        9.0,
+        69.3442
+      ]
+    },
+    {
+      "deskId": 87,
+      "lobe": 3,
+      "floor": 3,
+      "room": 7,
+      "slot_j": 10,
+      "desk": [
+        64.0,
+        9.0,
+        75.3442
+      ],
+      "usb": [
+        64.0679,
+        10.1853,
+        75.3442
+      ],
+      "front": [
+        55.5,
+        9.0,
+        75.3442
+      ]
+    },
+    {
+      "deskId": 88,
+      "lobe": 3,
+      "floor": 3,
+      "room": 8,
+      "slot_j": 11,
+      "desk": [
+        61.2535,
+        9.0,
+        85.5942
+      ],
+      "usb": [
+        61.3124,
+        10.1853,
+        85.6282
+      ],
+      "front": [
+        53.8923,
+        9.0,
+        81.3442
+      ]
+    },
+    {
+      "deskId": 89,
+      "lobe": 3,
+      "floor": 4,
+      "room": 1,
+      "slot_j": 1,
+      "desk": [
+        43.5,
+        13.5,
+        95.8442
+      ],
+      "usb": [
+        43.5,
+        14.6853,
+        95.9122
+      ],
+      "front": [
+        43.5,
+        13.5,
+        87.3442
+      ]
+    },
+    {
+      "deskId": 90,
+      "lobe": 3,
+      "floor": 4,
+      "room": 2,
+      "slot_j": 2,
+      "desk": [
+        33.25,
+        13.5,
+        93.0977
+      ],
+      "usb": [
+        33.216,
+        14.6853,
+        93.1566
+      ],
+      "front": [
+        37.5,
+        13.5,
+        85.7365
+      ]
+    },
+    {
+      "deskId": 91,
+      "lobe": 3,
+      "floor": 4,
+      "room": 3,
+      "slot_j": 3,
+      "desk": [
+        25.7465,
+        13.5,
+        85.5942
+      ],
+      "usb": [
+        25.6876,
+        14.6853,
+        85.6282
+      ],
+      "front": [
+        33.1077,
+        13.5,
+        81.3442
+      ]
+    },
+    {
+      "deskId": 92,
+      "lobe": 3,
+      "floor": 4,
+      "room": 4,
+      "slot_j": 5,
+      "desk": [
+        25.7465,
+        13.5,
+        65.0942
+      ],
+      "usb": [
+        25.6876,
+        14.6853,
+        65.0602
+      ],
+      "front": [
+        33.1077,
+        13.5,
+        69.3442
+      ]
+    },
+    {
+      "deskId": 93,
+      "lobe": 3,
+      "floor": 4,
+      "room": 5,
+      "slot_j": 7,
+      "desk": [
+        43.5,
+        13.5,
+        54.8442
+      ],
+      "usb": [
+        43.5,
+        14.6853,
+        54.7763
+      ],
+      "front": [
+        43.5,
+        13.5,
+        63.3442
+      ]
+    },
+    {
+      "deskId": 94,
+      "lobe": 3,
+      "floor": 4,
+      "room": 6,
+      "slot_j": 9,
+      "desk": [
+        61.2535,
+        13.5,
+        65.0942
+      ],
+      "usb": [
+        61.3124,
+        14.6853,
+        65.0602
+      ],
+      "front": [
+        53.8923,
+        13.5,
+        69.3442
+      ]
+    },
+    {
+      "deskId": 95,
+      "lobe": 3,
+      "floor": 4,
+      "room": 7,
+      "slot_j": 10,
+      "desk": [
+        64.0,
+        13.5,
+        75.3442
+      ],
+      "usb": [
+        64.0679,
+        14.6853,
+        75.3442
+      ],
+      "front": [
+        55.5,
+        13.5,
+        75.3442
+      ]
+    },
+    {
+      "deskId": 96,
+      "lobe": 3,
+      "floor": 4,
+      "room": 8,
+      "slot_j": 11,
+      "desk": [
+        61.2535,
+        13.5,
+        85.5942
+      ],
+      "usb": [
+        61.3124,
+        14.6853,
+        85.6282
+      ],
+      "front": [
+        53.8923,
+        13.5,
+        81.3442
+      ]
+    },
+    {
+      "deskId": 97,
+      "lobe": 4,
+      "floor": 1,
+      "room": 1,
+      "slot_j": 1,
+      "desk": [
+        -61.2535,
+        0.0,
+        85.5942
+      ],
+      "usb": [
+        -61.3124,
+        1.1853,
+        85.6282
+      ],
+      "front": [
+        -53.8923,
+        0.0,
+        81.3442
+      ]
+    },
+    {
+      "deskId": 98,
+      "lobe": 4,
+      "floor": 1,
+      "room": 2,
+      "slot_j": 2,
+      "desk": [
+        -64.0,
+        0.0,
+        75.3442
+      ],
+      "usb": [
+        -64.0679,
+        1.1853,
+        75.3442
+      ],
+      "front": [
+        -55.5,
+        0.0,
+        75.3442
+      ]
+    },
+    {
+      "deskId": 99,
+      "lobe": 4,
+      "floor": 1,
+      "room": 3,
+      "slot_j": 3,
+      "desk": [
+        -61.2535,
+        0.0,
+        65.0942
+      ],
+      "usb": [
+        -61.3124,
+        1.1853,
+        65.0602
+      ],
+      "front": [
+        -53.8923,
+        0.0,
+        69.3442
+      ]
+    },
+    {
+      "deskId": 100,
+      "lobe": 4,
+      "floor": 1,
+      "room": 4,
+      "slot_j": 5,
+      "desk": [
+        -43.5,
+        0.0,
+        54.8442
+      ],
+      "usb": [
+        -43.5,
+        1.1853,
+        54.7763
+      ],
+      "front": [
+        -43.5,
+        0.0,
+        63.3442
+      ]
+    },
+    {
+      "deskId": 101,
+      "lobe": 4,
+      "floor": 1,
+      "room": 5,
+      "slot_j": 7,
+      "desk": [
+        -25.7465,
+        0.0,
+        65.0942
+      ],
+      "usb": [
+        -25.6876,
+        1.1853,
+        65.0602
+      ],
+      "front": [
+        -33.1077,
+        0.0,
+        69.3442
+      ]
+    },
+    {
+      "deskId": 102,
+      "lobe": 4,
+      "floor": 1,
+      "room": 6,
+      "slot_j": 9,
+      "desk": [
+        -25.7465,
+        0.0,
+        85.5942
+      ],
+      "usb": [
+        -25.6876,
+        1.1853,
+        85.6282
+      ],
+      "front": [
+        -33.1077,
+        0.0,
+        81.3442
+      ]
+    },
+    {
+      "deskId": 103,
+      "lobe": 4,
+      "floor": 1,
+      "room": 7,
+      "slot_j": 10,
+      "desk": [
+        -33.25,
+        0.0,
+        93.0977
+      ],
+      "usb": [
+        -33.216,
+        1.1853,
+        93.1566
+      ],
+      "front": [
+        -37.5,
+        0.0,
+        85.7365
+      ]
+    },
+    {
+      "deskId": 104,
+      "lobe": 4,
+      "floor": 1,
+      "room": 8,
+      "slot_j": 11,
+      "desk": [
+        -43.5,
+        0.0,
+        95.8442
+      ],
+      "usb": [
+        -43.5,
+        1.1853,
+        95.9122
+      ],
+      "front": [
+        -43.5,
+        0.0,
+        87.3442
+      ]
+    },
+    {
+      "deskId": 105,
+      "lobe": 4,
+      "floor": 2,
+      "room": 1,
+      "slot_j": 1,
+      "desk": [
+        -61.2535,
+        4.5,
+        85.5942
+      ],
+      "usb": [
+        -61.3124,
+        5.6853,
+        85.6282
+      ],
+      "front": [
+        -53.8923,
+        4.5,
+        81.3442
+      ]
+    },
+    {
+      "deskId": 106,
+      "lobe": 4,
+      "floor": 2,
+      "room": 2,
+      "slot_j": 2,
+      "desk": [
+        -64.0,
+        4.5,
+        75.3442
+      ],
+      "usb": [
+        -64.0679,
+        5.6853,
+        75.3442
+      ],
+      "front": [
+        -55.5,
+        4.5,
+        75.3442
+      ]
+    },
+    {
+      "deskId": 107,
+      "lobe": 4,
+      "floor": 2,
+      "room": 3,
+      "slot_j": 3,
+      "desk": [
+        -61.2535,
+        4.5,
+        65.0942
+      ],
+      "usb": [
+        -61.3124,
+        5.6853,
+        65.0602
+      ],
+      "front": [
+        -53.8923,
+        4.5,
+        69.3442
+      ]
+    },
+    {
+      "deskId": 108,
+      "lobe": 4,
+      "floor": 2,
+      "room": 4,
+      "slot_j": 5,
+      "desk": [
+        -43.5,
+        4.5,
+        54.8442
+      ],
+      "usb": [
+        -43.5,
+        5.6853,
+        54.7763
+      ],
+      "front": [
+        -43.5,
+        4.5,
+        63.3442
+      ]
+    },
+    {
+      "deskId": 109,
+      "lobe": 4,
+      "floor": 2,
+      "room": 5,
+      "slot_j": 7,
+      "desk": [
+        -25.7465,
+        4.5,
+        65.0942
+      ],
+      "usb": [
+        -25.6876,
+        5.6853,
+        65.0602
+      ],
+      "front": [
+        -33.1077,
+        4.5,
+        69.3442
+      ]
+    },
+    {
+      "deskId": 110,
+      "lobe": 4,
+      "floor": 2,
+      "room": 6,
+      "slot_j": 9,
+      "desk": [
+        -25.7465,
+        4.5,
+        85.5942
+      ],
+      "usb": [
+        -25.6876,
+        5.6853,
+        85.6282
+      ],
+      "front": [
+        -33.1077,
+        4.5,
+        81.3442
+      ]
+    },
+    {
+      "deskId": 111,
+      "lobe": 4,
+      "floor": 2,
+      "room": 7,
+      "slot_j": 10,
+      "desk": [
+        -33.25,
+        4.5,
+        93.0977
+      ],
+      "usb": [
+        -33.216,
+        5.6853,
+        93.1566
+      ],
+      "front": [
+        -37.5,
+        4.5,
+        85.7365
+      ]
+    },
+    {
+      "deskId": 112,
+      "lobe": 4,
+      "floor": 2,
+      "room": 8,
+      "slot_j": 11,
+      "desk": [
+        -43.5,
+        4.5,
+        95.8442
+      ],
+      "usb": [
+        -43.5,
+        5.6853,
+        95.9122
+      ],
+      "front": [
+        -43.5,
+        4.5,
+        87.3442
+      ]
+    },
+    {
+      "deskId": 113,
+      "lobe": 4,
+      "floor": 3,
+      "room": 1,
+      "slot_j": 1,
+      "desk": [
+        -61.2535,
+        9.0,
+        85.5942
+      ],
+      "usb": [
+        -61.3124,
+        10.1853,
+        85.6282
+      ],
+      "front": [
+        -53.8923,
+        9.0,
+        81.3442
+      ]
+    },
+    {
+      "deskId": 114,
+      "lobe": 4,
+      "floor": 3,
+      "room": 2,
+      "slot_j": 2,
+      "desk": [
+        -64.0,
+        9.0,
+        75.3442
+      ],
+      "usb": [
+        -64.0679,
+        10.1853,
+        75.3442
+      ],
+      "front": [
+        -55.5,
+        9.0,
+        75.3442
+      ]
+    },
+    {
+      "deskId": 115,
+      "lobe": 4,
+      "floor": 3,
+      "room": 3,
+      "slot_j": 3,
+      "desk": [
+        -61.2535,
+        9.0,
+        65.0942
+      ],
+      "usb": [
+        -61.3124,
+        10.1853,
+        65.0602
+      ],
+      "front": [
+        -53.8923,
+        9.0,
+        69.3442
+      ]
+    },
+    {
+      "deskId": 116,
+      "lobe": 4,
+      "floor": 3,
+      "room": 4,
+      "slot_j": 5,
+      "desk": [
+        -43.5,
+        9.0,
+        54.8442
+      ],
+      "usb": [
+        -43.5,
+        10.1853,
+        54.7763
+      ],
+      "front": [
+        -43.5,
+        9.0,
+        63.3442
+      ]
+    },
+    {
+      "deskId": 117,
+      "lobe": 4,
+      "floor": 3,
+      "room": 5,
+      "slot_j": 7,
+      "desk": [
+        -25.7465,
+        9.0,
+        65.0942
+      ],
+      "usb": [
+        -25.6876,
+        10.1853,
+        65.0602
+      ],
+      "front": [
+        -33.1077,
+        9.0,
+        69.3442
+      ]
+    },
+    {
+      "deskId": 118,
+      "lobe": 4,
+      "floor": 3,
+      "room": 6,
+      "slot_j": 9,
+      "desk": [
+        -25.7465,
+        9.0,
+        85.5942
+      ],
+      "usb": [
+        -25.6876,
+        10.1853,
+        85.6282
+      ],
+      "front": [
+        -33.1077,
+        9.0,
+        81.3442
+      ]
+    },
+    {
+      "deskId": 119,
+      "lobe": 4,
+      "floor": 3,
+      "room": 7,
+      "slot_j": 10,
+      "desk": [
+        -33.25,
+        9.0,
+        93.0977
+      ],
+      "usb": [
+        -33.216,
+        10.1853,
+        93.1566
+      ],
+      "front": [
+        -37.5,
+        9.0,
+        85.7365
+      ]
+    },
+    {
+      "deskId": 120,
+      "lobe": 4,
+      "floor": 3,
+      "room": 8,
+      "slot_j": 11,
+      "desk": [
+        -43.5,
+        9.0,
+        95.8442
+      ],
+      "usb": [
+        -43.5,
+        10.1853,
+        95.9122
+      ],
+      "front": [
+        -43.5,
+        9.0,
+        87.3442
+      ]
+    },
+    {
+      "deskId": 121,
+      "lobe": 4,
+      "floor": 4,
+      "room": 1,
+      "slot_j": 1,
+      "desk": [
+        -61.2535,
+        13.5,
+        85.5942
+      ],
+      "usb": [
+        -61.3124,
+        14.6853,
+        85.6282
+      ],
+      "front": [
+        -53.8923,
+        13.5,
+        81.3442
+      ]
+    },
+    {
+      "deskId": 122,
+      "lobe": 4,
+      "floor": 4,
+      "room": 2,
+      "slot_j": 2,
+      "desk": [
+        -64.0,
+        13.5,
+        75.3442
+      ],
+      "usb": [
+        -64.0679,
+        14.6853,
+        75.3442
+      ],
+      "front": [
+        -55.5,
+        13.5,
+        75.3442
+      ]
+    },
+    {
+      "deskId": 123,
+      "lobe": 4,
+      "floor": 4,
+      "room": 3,
+      "slot_j": 3,
+      "desk": [
+        -61.2535,
+        13.5,
+        65.0942
+      ],
+      "usb": [
+        -61.3124,
+        14.6853,
+        65.0602
+      ],
+      "front": [
+        -53.8923,
+        13.5,
+        69.3442
+      ]
+    },
+    {
+      "deskId": 124,
+      "lobe": 4,
+      "floor": 4,
+      "room": 4,
+      "slot_j": 5,
+      "desk": [
+        -43.5,
+        13.5,
+        54.8442
+      ],
+      "usb": [
+        -43.5,
+        14.6853,
+        54.7763
+      ],
+      "front": [
+        -43.5,
+        13.5,
+        63.3442
+      ]
+    },
+    {
+      "deskId": 125,
+      "lobe": 4,
+      "floor": 4,
+      "room": 5,
+      "slot_j": 7,
+      "desk": [
+        -25.7465,
+        13.5,
+        65.0942
+      ],
+      "usb": [
+        -25.6876,
+        14.6853,
+        65.0602
+      ],
+      "front": [
+        -33.1077,
+        13.5,
+        69.3442
+      ]
+    },
+    {
+      "deskId": 126,
+      "lobe": 4,
+      "floor": 4,
+      "room": 6,
+      "slot_j": 9,
+      "desk": [
+        -25.7465,
+        13.5,
+        85.5942
+      ],
+      "usb": [
+        -25.6876,
+        14.6853,
+        85.6282
+      ],
+      "front": [
+        -33.1077,
+        13.5,
+        81.3442
+      ]
+    },
+    {
+      "deskId": 127,
+      "lobe": 4,
+      "floor": 4,
+      "room": 7,
+      "slot_j": 10,
+      "desk": [
+        -33.25,
+        13.5,
+        93.0977
+      ],
+      "usb": [
+        -33.216,
+        14.6853,
+        93.1566
+      ],
+      "front": [
+        -37.5,
+        13.5,
+        85.7365
+      ]
+    },
+    {
+      "deskId": 128,
+      "lobe": 4,
+      "floor": 4,
+      "room": 8,
+      "slot_j": 11,
+      "desk": [
+        -43.5,
+        13.5,
+        95.8442
+      ],
+      "usb": [
+        -43.5,
+        14.6853,
+        95.9122
+      ],
+      "front": [
+        -43.5,
+        13.5,
+        87.3442
+      ]
+    },
+    {
+      "deskId": 129,
+      "lobe": 5,
+      "floor": 1,
+      "room": 1,
+      "slot_j": 1,
+      "desk": [
+        -104.7535,
+        0.0,
+        -10.25
+      ],
+      "usb": [
+        -104.8124,
+        1.1853,
+        -10.284
+      ],
+      "front": [
+        -97.3923,
+        0.0,
+        -6.0
+      ]
+    },
+    {
+      "deskId": 130,
+      "lobe": 5,
+      "floor": 1,
+      "room": 2,
+      "slot_j": 2,
+      "desk": [
+        -97.25,
+        0.0,
+        -17.7535
+      ],
+      "usb": [
+        -97.284,
+        1.1853,
+        -17.8124
+      ],
+      "front": [
+        -93.0,
+        0.0,
+        -10.3923
+      ]
+    },
+    {
+      "deskId": 131,
+      "lobe": 5,
+      "floor": 1,
+      "room": 3,
+      "slot_j": 3,
+      "desk": [
+        -87.0,
+        0.0,
+        -20.5
+      ],
+      "usb": [
+        -87.0,
+        1.1853,
+        -20.5679
+      ],
+      "front": [
+        -87.0,
+        0.0,
+        -12.0
+      ]
+    },
+    {
+      "deskId": 132,
+      "lobe": 5,
+      "floor": 1,
+      "room": 4,
+      "slot_j": 5,
+      "desk": [
+        -69.2465,
+        0.0,
+        -10.25
+      ],
+      "usb": [
+        -69.1876,
+        1.1853,
+        -10.284
+      ],
+      "front": [
+        -76.6077,
+        0.0,
+        -6.0
+      ]
+    },
+    {
+      "deskId": 133,
+      "lobe": 5,
+      "floor": 1,
+      "room": 5,
+      "slot_j": 7,
+      "desk": [
+        -69.2465,
+        0.0,
+        10.25
+      ],
+      "usb": [
+        -69.1876,
+        1.1853,
+        10.284
+      ],
+      "front": [
+        -76.6077,
+        0.0,
+        6.0
+      ]
+    },
+    {
+      "deskId": 134,
+      "lobe": 5,
+      "floor": 1,
+      "room": 6,
+      "slot_j": 9,
+      "desk": [
+        -87.0,
+        0.0,
+        20.5
+      ],
+      "usb": [
+        -87.0,
+        1.1853,
+        20.5679
+      ],
+      "front": [
+        -87.0,
+        0.0,
+        12.0
+      ]
+    },
+    {
+      "deskId": 135,
+      "lobe": 5,
+      "floor": 1,
+      "room": 7,
+      "slot_j": 10,
+      "desk": [
+        -97.25,
+        0.0,
+        17.7535
+      ],
+      "usb": [
+        -97.284,
+        1.1853,
+        17.8124
+      ],
+      "front": [
+        -93.0,
+        0.0,
+        10.3923
+      ]
+    },
+    {
+      "deskId": 136,
+      "lobe": 5,
+      "floor": 1,
+      "room": 8,
+      "slot_j": 11,
+      "desk": [
+        -104.7535,
+        0.0,
+        10.25
+      ],
+      "usb": [
+        -104.8124,
+        1.1853,
+        10.284
+      ],
+      "front": [
+        -97.3923,
+        0.0,
+        6.0
+      ]
+    },
+    {
+      "deskId": 137,
+      "lobe": 5,
+      "floor": 2,
+      "room": 1,
+      "slot_j": 1,
+      "desk": [
+        -104.7535,
+        4.5,
+        -10.25
+      ],
+      "usb": [
+        -104.8124,
+        5.6853,
+        -10.284
+      ],
+      "front": [
+        -97.3923,
+        4.5,
+        -6.0
+      ]
+    },
+    {
+      "deskId": 138,
+      "lobe": 5,
+      "floor": 2,
+      "room": 2,
+      "slot_j": 2,
+      "desk": [
+        -97.25,
+        4.5,
+        -17.7535
+      ],
+      "usb": [
+        -97.284,
+        5.6853,
+        -17.8124
+      ],
+      "front": [
+        -93.0,
+        4.5,
+        -10.3923
+      ]
+    },
+    {
+      "deskId": 139,
+      "lobe": 5,
+      "floor": 2,
+      "room": 3,
+      "slot_j": 3,
+      "desk": [
+        -87.0,
+        4.5,
+        -20.5
+      ],
+      "usb": [
+        -87.0,
+        5.6853,
+        -20.5679
+      ],
+      "front": [
+        -87.0,
+        4.5,
+        -12.0
+      ]
+    },
+    {
+      "deskId": 140,
+      "lobe": 5,
+      "floor": 2,
+      "room": 4,
+      "slot_j": 5,
+      "desk": [
+        -69.2465,
+        4.5,
+        -10.25
+      ],
+      "usb": [
+        -69.1876,
+        5.6853,
+        -10.284
+      ],
+      "front": [
+        -76.6077,
+        4.5,
+        -6.0
+      ]
+    },
+    {
+      "deskId": 141,
+      "lobe": 5,
+      "floor": 2,
+      "room": 5,
+      "slot_j": 7,
+      "desk": [
+        -69.2465,
+        4.5,
+        10.25
+      ],
+      "usb": [
+        -69.1876,
+        5.6853,
+        10.284
+      ],
+      "front": [
+        -76.6077,
+        4.5,
+        6.0
+      ]
+    },
+    {
+      "deskId": 142,
+      "lobe": 5,
+      "floor": 2,
+      "room": 6,
+      "slot_j": 9,
+      "desk": [
+        -87.0,
+        4.5,
+        20.5
+      ],
+      "usb": [
+        -87.0,
+        5.6853,
+        20.5679
+      ],
+      "front": [
+        -87.0,
+        4.5,
+        12.0
+      ]
+    },
+    {
+      "deskId": 143,
+      "lobe": 5,
+      "floor": 2,
+      "room": 7,
+      "slot_j": 10,
+      "desk": [
+        -97.25,
+        4.5,
+        17.7535
+      ],
+      "usb": [
+        -97.284,
+        5.6853,
+        17.8124
+      ],
+      "front": [
+        -93.0,
+        4.5,
+        10.3923
+      ]
+    },
+    {
+      "deskId": 144,
+      "lobe": 5,
+      "floor": 2,
+      "room": 8,
+      "slot_j": 11,
+      "desk": [
+        -104.7535,
+        4.5,
+        10.25
+      ],
+      "usb": [
+        -104.8124,
+        5.6853,
+        10.284
+      ],
+      "front": [
+        -97.3923,
+        4.5,
+        6.0
+      ]
+    },
+    {
+      "deskId": 145,
+      "lobe": 5,
+      "floor": 3,
+      "room": 1,
+      "slot_j": 1,
+      "desk": [
+        -104.7535,
+        9.0,
+        -10.25
+      ],
+      "usb": [
+        -104.8124,
+        10.1853,
+        -10.284
+      ],
+      "front": [
+        -97.3923,
+        9.0,
+        -6.0
+      ]
+    },
+    {
+      "deskId": 146,
+      "lobe": 5,
+      "floor": 3,
+      "room": 2,
+      "slot_j": 2,
+      "desk": [
+        -97.25,
+        9.0,
+        -17.7535
+      ],
+      "usb": [
+        -97.284,
+        10.1853,
+        -17.8124
+      ],
+      "front": [
+        -93.0,
+        9.0,
+        -10.3923
+      ]
+    },
+    {
+      "deskId": 147,
+      "lobe": 5,
+      "floor": 3,
+      "room": 3,
+      "slot_j": 3,
+      "desk": [
+        -87.0,
+        9.0,
+        -20.5
+      ],
+      "usb": [
+        -87.0,
+        10.1853,
+        -20.5679
+      ],
+      "front": [
+        -87.0,
+        9.0,
+        -12.0
+      ]
+    },
+    {
+      "deskId": 148,
+      "lobe": 5,
+      "floor": 3,
+      "room": 4,
+      "slot_j": 5,
+      "desk": [
+        -69.2465,
+        9.0,
+        -10.25
+      ],
+      "usb": [
+        -69.1876,
+        10.1853,
+        -10.284
+      ],
+      "front": [
+        -76.6077,
+        9.0,
+        -6.0
+      ]
+    },
+    {
+      "deskId": 149,
+      "lobe": 5,
+      "floor": 3,
+      "room": 5,
+      "slot_j": 7,
+      "desk": [
+        -69.2465,
+        9.0,
+        10.25
+      ],
+      "usb": [
+        -69.1876,
+        10.1853,
+        10.284
+      ],
+      "front": [
+        -76.6077,
+        9.0,
+        6.0
+      ]
+    },
+    {
+      "deskId": 150,
+      "lobe": 5,
+      "floor": 3,
+      "room": 6,
+      "slot_j": 9,
+      "desk": [
+        -87.0,
+        9.0,
+        20.5
+      ],
+      "usb": [
+        -87.0,
+        10.1853,
+        20.5679
+      ],
+      "front": [
+        -87.0,
+        9.0,
+        12.0
+      ]
+    },
+    {
+      "deskId": 151,
+      "lobe": 5,
+      "floor": 3,
+      "room": 7,
+      "slot_j": 10,
+      "desk": [
+        -97.25,
+        9.0,
+        17.7535
+      ],
+      "usb": [
+        -97.284,
+        10.1853,
+        17.8124
+      ],
+      "front": [
+        -93.0,
+        9.0,
+        10.3923
+      ]
+    },
+    {
+      "deskId": 152,
+      "lobe": 5,
+      "floor": 3,
+      "room": 8,
+      "slot_j": 11,
+      "desk": [
+        -104.7535,
+        9.0,
+        10.25
+      ],
+      "usb": [
+        -104.8124,
+        10.1853,
+        10.284
+      ],
+      "front": [
+        -97.3923,
+        9.0,
+        6.0
+      ]
+    },
+    {
+      "deskId": 153,
+      "lobe": 5,
+      "floor": 4,
+      "room": 1,
+      "slot_j": 1,
+      "desk": [
+        -104.7535,
+        13.5,
+        -10.25
+      ],
+      "usb": [
+        -104.8124,
+        14.6853,
+        -10.284
+      ],
+      "front": [
+        -97.3923,
+        13.5,
+        -6.0
+      ]
+    },
+    {
+      "deskId": 154,
+      "lobe": 5,
+      "floor": 4,
+      "room": 2,
+      "slot_j": 2,
+      "desk": [
+        -97.25,
+        13.5,
+        -17.7535
+      ],
+      "usb": [
+        -97.284,
+        14.6853,
+        -17.8124
+      ],
+      "front": [
+        -93.0,
+        13.5,
+        -10.3923
+      ]
+    },
+    {
+      "deskId": 155,
+      "lobe": 5,
+      "floor": 4,
+      "room": 3,
+      "slot_j": 3,
+      "desk": [
+        -87.0,
+        13.5,
+        -20.5
+      ],
+      "usb": [
+        -87.0,
+        14.6853,
+        -20.5679
+      ],
+      "front": [
+        -87.0,
+        13.5,
+        -12.0
+      ]
+    },
+    {
+      "deskId": 156,
+      "lobe": 5,
+      "floor": 4,
+      "room": 4,
+      "slot_j": 5,
+      "desk": [
+        -69.2465,
+        13.5,
+        -10.25
+      ],
+      "usb": [
+        -69.1876,
+        14.6853,
+        -10.284
+      ],
+      "front": [
+        -76.6077,
+        13.5,
+        -6.0
+      ]
+    },
+    {
+      "deskId": 157,
+      "lobe": 5,
+      "floor": 4,
+      "room": 5,
+      "slot_j": 7,
+      "desk": [
+        -69.2465,
+        13.5,
+        10.25
+      ],
+      "usb": [
+        -69.1876,
+        14.6853,
+        10.284
+      ],
+      "front": [
+        -76.6077,
+        13.5,
+        6.0
+      ]
+    },
+    {
+      "deskId": 158,
+      "lobe": 5,
+      "floor": 4,
+      "room": 6,
+      "slot_j": 9,
+      "desk": [
+        -87.0,
+        13.5,
+        20.5
+      ],
+      "usb": [
+        -87.0,
+        14.6853,
+        20.5679
+      ],
+      "front": [
+        -87.0,
+        13.5,
+        12.0
+      ]
+    },
+    {
+      "deskId": 159,
+      "lobe": 5,
+      "floor": 4,
+      "room": 7,
+      "slot_j": 10,
+      "desk": [
+        -97.25,
+        13.5,
+        17.7535
+      ],
+      "usb": [
+        -97.284,
+        14.6853,
+        17.8124
+      ],
+      "front": [
+        -93.0,
+        13.5,
+        10.3923
+      ]
+    },
+    {
+      "deskId": 160,
+      "lobe": 5,
+      "floor": 4,
+      "room": 8,
+      "slot_j": 11,
+      "desk": [
+        -104.7535,
+        13.5,
+        10.25
+      ],
+      "usb": [
+        -104.8124,
+        14.6853,
+        10.284
+      ],
+      "front": [
+        -97.3923,
+        13.5,
+        6.0
+      ]
+    },
+    {
+      "deskId": 161,
+      "lobe": 6,
+      "floor": 1,
+      "room": 1,
+      "slot_j": 1,
+      "desk": [
+        -43.5,
+        0.0,
+        -95.8442
+      ],
+      "usb": [
+        -43.5,
+        1.1853,
+        -95.9122
+      ],
+      "front": [
+        -43.5,
+        0.0,
+        -87.3442
+      ]
+    },
+    {
+      "deskId": 162,
+      "lobe": 6,
+      "floor": 1,
+      "room": 2,
+      "slot_j": 2,
+      "desk": [
+        -33.25,
+        0.0,
+        -93.0977
+      ],
+      "usb": [
+        -33.216,
+        1.1853,
+        -93.1566
+      ],
+      "front": [
+        -37.5,
+        0.0,
+        -85.7365
+      ]
+    },
+    {
+      "deskId": 163,
+      "lobe": 6,
+      "floor": 1,
+      "room": 3,
+      "slot_j": 3,
+      "desk": [
+        -25.7465,
+        0.0,
+        -85.5942
+      ],
+      "usb": [
+        -25.6876,
+        1.1853,
+        -85.6282
+      ],
+      "front": [
+        -33.1077,
+        0.0,
+        -81.3442
+      ]
+    },
+    {
+      "deskId": 164,
+      "lobe": 6,
+      "floor": 1,
+      "room": 4,
+      "slot_j": 5,
+      "desk": [
+        -25.7465,
+        0.0,
+        -65.0942
+      ],
+      "usb": [
+        -25.6876,
+        1.1853,
+        -65.0602
+      ],
+      "front": [
+        -33.1077,
+        0.0,
+        -69.3442
+      ]
+    },
+    {
+      "deskId": 165,
+      "lobe": 6,
+      "floor": 1,
+      "room": 5,
+      "slot_j": 7,
+      "desk": [
+        -43.5,
+        0.0,
+        -54.8442
+      ],
+      "usb": [
+        -43.5,
+        1.1853,
+        -54.7763
+      ],
+      "front": [
+        -43.5,
+        0.0,
+        -63.3442
+      ]
+    },
+    {
+      "deskId": 166,
+      "lobe": 6,
+      "floor": 1,
+      "room": 6,
+      "slot_j": 9,
+      "desk": [
+        -61.2535,
+        0.0,
+        -65.0942
+      ],
+      "usb": [
+        -61.3124,
+        1.1853,
+        -65.0602
+      ],
+      "front": [
+        -53.8923,
+        0.0,
+        -69.3442
+      ]
+    },
+    {
+      "deskId": 167,
+      "lobe": 6,
+      "floor": 1,
+      "room": 7,
+      "slot_j": 10,
+      "desk": [
+        -64.0,
+        0.0,
+        -75.3442
+      ],
+      "usb": [
+        -64.0679,
+        1.1853,
+        -75.3442
+      ],
+      "front": [
+        -55.5,
+        0.0,
+        -75.3442
+      ]
+    },
+    {
+      "deskId": 168,
+      "lobe": 6,
+      "floor": 1,
+      "room": 8,
+      "slot_j": 11,
+      "desk": [
+        -61.2535,
+        0.0,
+        -85.5942
+      ],
+      "usb": [
+        -61.3124,
+        1.1853,
+        -85.6282
+      ],
+      "front": [
+        -53.8923,
+        0.0,
+        -81.3442
+      ]
+    },
+    {
+      "deskId": 169,
+      "lobe": 6,
+      "floor": 2,
+      "room": 1,
+      "slot_j": 1,
+      "desk": [
+        -43.5,
+        4.5,
+        -95.8442
+      ],
+      "usb": [
+        -43.5,
+        5.6853,
+        -95.9122
+      ],
+      "front": [
+        -43.5,
+        4.5,
+        -87.3442
+      ]
+    },
+    {
+      "deskId": 170,
+      "lobe": 6,
+      "floor": 2,
+      "room": 2,
+      "slot_j": 2,
+      "desk": [
+        -33.25,
+        4.5,
+        -93.0977
+      ],
+      "usb": [
+        -33.216,
+        5.6853,
+        -93.1566
+      ],
+      "front": [
+        -37.5,
+        4.5,
+        -85.7365
+      ]
+    },
+    {
+      "deskId": 171,
+      "lobe": 6,
+      "floor": 2,
+      "room": 3,
+      "slot_j": 3,
+      "desk": [
+        -25.7465,
+        4.5,
+        -85.5942
+      ],
+      "usb": [
+        -25.6876,
+        5.6853,
+        -85.6282
+      ],
+      "front": [
+        -33.1077,
+        4.5,
+        -81.3442
+      ]
+    },
+    {
+      "deskId": 172,
+      "lobe": 6,
+      "floor": 2,
+      "room": 4,
+      "slot_j": 5,
+      "desk": [
+        -25.7465,
+        4.5,
+        -65.0942
+      ],
+      "usb": [
+        -25.6876,
+        5.6853,
+        -65.0602
+      ],
+      "front": [
+        -33.1077,
+        4.5,
+        -69.3442
+      ]
+    },
+    {
+      "deskId": 173,
+      "lobe": 6,
+      "floor": 2,
+      "room": 5,
+      "slot_j": 7,
+      "desk": [
+        -43.5,
+        4.5,
+        -54.8442
+      ],
+      "usb": [
+        -43.5,
+        5.6853,
+        -54.7763
+      ],
+      "front": [
+        -43.5,
+        4.5,
+        -63.3442
+      ]
+    },
+    {
+      "deskId": 174,
+      "lobe": 6,
+      "floor": 2,
+      "room": 6,
+      "slot_j": 9,
+      "desk": [
+        -61.2535,
+        4.5,
+        -65.0942
+      ],
+      "usb": [
+        -61.3124,
+        5.6853,
+        -65.0602
+      ],
+      "front": [
+        -53.8923,
+        4.5,
+        -69.3442
+      ]
+    },
+    {
+      "deskId": 175,
+      "lobe": 6,
+      "floor": 2,
+      "room": 7,
+      "slot_j": 10,
+      "desk": [
+        -64.0,
+        4.5,
+        -75.3442
+      ],
+      "usb": [
+        -64.0679,
+        5.6853,
+        -75.3442
+      ],
+      "front": [
+        -55.5,
+        4.5,
+        -75.3442
+      ]
+    },
+    {
+      "deskId": 176,
+      "lobe": 6,
+      "floor": 2,
+      "room": 8,
+      "slot_j": 11,
+      "desk": [
+        -61.2535,
+        4.5,
+        -85.5942
+      ],
+      "usb": [
+        -61.3124,
+        5.6853,
+        -85.6282
+      ],
+      "front": [
+        -53.8923,
+        4.5,
+        -81.3442
+      ]
+    },
+    {
+      "deskId": 177,
+      "lobe": 6,
+      "floor": 3,
+      "room": 1,
+      "slot_j": 1,
+      "desk": [
+        -43.5,
+        9.0,
+        -95.8442
+      ],
+      "usb": [
+        -43.5,
+        10.1853,
+        -95.9122
+      ],
+      "front": [
+        -43.5,
+        9.0,
+        -87.3442
+      ]
+    },
+    {
+      "deskId": 178,
+      "lobe": 6,
+      "floor": 3,
+      "room": 2,
+      "slot_j": 2,
+      "desk": [
+        -33.25,
+        9.0,
+        -93.0977
+      ],
+      "usb": [
+        -33.216,
+        10.1853,
+        -93.1566
+      ],
+      "front": [
+        -37.5,
+        9.0,
+        -85.7365
+      ]
+    },
+    {
+      "deskId": 179,
+      "lobe": 6,
+      "floor": 3,
+      "room": 3,
+      "slot_j": 3,
+      "desk": [
+        -25.7465,
+        9.0,
+        -85.5942
+      ],
+      "usb": [
+        -25.6876,
+        10.1853,
+        -85.6282
+      ],
+      "front": [
+        -33.1077,
+        9.0,
+        -81.3442
+      ]
+    },
+    {
+      "deskId": 180,
+      "lobe": 6,
+      "floor": 3,
+      "room": 4,
+      "slot_j": 5,
+      "desk": [
+        -25.7465,
+        9.0,
+        -65.0942
+      ],
+      "usb": [
+        -25.6876,
+        10.1853,
+        -65.0602
+      ],
+      "front": [
+        -33.1077,
+        9.0,
+        -69.3442
+      ]
+    },
+    {
+      "deskId": 181,
+      "lobe": 6,
+      "floor": 3,
+      "room": 5,
+      "slot_j": 7,
+      "desk": [
+        -43.5,
+        9.0,
+        -54.8442
+      ],
+      "usb": [
+        -43.5,
+        10.1853,
+        -54.7763
+      ],
+      "front": [
+        -43.5,
+        9.0,
+        -63.3442
+      ]
+    },
+    {
+      "deskId": 182,
+      "lobe": 6,
+      "floor": 3,
+      "room": 6,
+      "slot_j": 9,
+      "desk": [
+        -61.2535,
+        9.0,
+        -65.0942
+      ],
+      "usb": [
+        -61.3124,
+        10.1853,
+        -65.0602
+      ],
+      "front": [
+        -53.8923,
+        9.0,
+        -69.3442
+      ]
+    },
+    {
+      "deskId": 183,
+      "lobe": 6,
+      "floor": 3,
+      "room": 7,
+      "slot_j": 10,
+      "desk": [
+        -64.0,
+        9.0,
+        -75.3442
+      ],
+      "usb": [
+        -64.0679,
+        10.1853,
+        -75.3442
+      ],
+      "front": [
+        -55.5,
+        9.0,
+        -75.3442
+      ]
+    },
+    {
+      "deskId": 184,
+      "lobe": 6,
+      "floor": 3,
+      "room": 8,
+      "slot_j": 11,
+      "desk": [
+        -61.2535,
+        9.0,
+        -85.5942
+      ],
+      "usb": [
+        -61.3124,
+        10.1853,
+        -85.6282
+      ],
+      "front": [
+        -53.8923,
+        9.0,
+        -81.3442
+      ]
+    },
+    {
+      "deskId": 185,
+      "lobe": 6,
+      "floor": 4,
+      "room": 1,
+      "slot_j": 1,
+      "desk": [
+        -43.5,
+        13.5,
+        -95.8442
+      ],
+      "usb": [
+        -43.5,
+        14.6853,
+        -95.9122
+      ],
+      "front": [
+        -43.5,
+        13.5,
+        -87.3442
+      ]
+    },
+    {
+      "deskId": 186,
+      "lobe": 6,
+      "floor": 4,
+      "room": 2,
+      "slot_j": 2,
+      "desk": [
+        -33.25,
+        13.5,
+        -93.0977
+      ],
+      "usb": [
+        -33.216,
+        14.6853,
+        -93.1566
+      ],
+      "front": [
+        -37.5,
+        13.5,
+        -85.7365
+      ]
+    },
+    {
+      "deskId": 187,
+      "lobe": 6,
+      "floor": 4,
+      "room": 3,
+      "slot_j": 3,
+      "desk": [
+        -25.7465,
+        13.5,
+        -85.5942
+      ],
+      "usb": [
+        -25.6876,
+        14.6853,
+        -85.6282
+      ],
+      "front": [
+        -33.1077,
+        13.5,
+        -81.3442
+      ]
+    },
+    {
+      "deskId": 188,
+      "lobe": 6,
+      "floor": 4,
+      "room": 4,
+      "slot_j": 5,
+      "desk": [
+        -25.7465,
+        13.5,
+        -65.0942
+      ],
+      "usb": [
+        -25.6876,
+        14.6853,
+        -65.0602
+      ],
+      "front": [
+        -33.1077,
+        13.5,
+        -69.3442
+      ]
+    },
+    {
+      "deskId": 189,
+      "lobe": 6,
+      "floor": 4,
+      "room": 5,
+      "slot_j": 7,
+      "desk": [
+        -43.5,
+        13.5,
+        -54.8442
+      ],
+      "usb": [
+        -43.5,
+        14.6853,
+        -54.7763
+      ],
+      "front": [
+        -43.5,
+        13.5,
+        -63.3442
+      ]
+    },
+    {
+      "deskId": 190,
+      "lobe": 6,
+      "floor": 4,
+      "room": 6,
+      "slot_j": 9,
+      "desk": [
+        -61.2535,
+        13.5,
+        -65.0942
+      ],
+      "usb": [
+        -61.3124,
+        14.6853,
+        -65.0602
+      ],
+      "front": [
+        -53.8923,
+        13.5,
+        -69.3442
+      ]
+    },
+    {
+      "deskId": 191,
+      "lobe": 6,
+      "floor": 4,
+      "room": 7,
+      "slot_j": 10,
+      "desk": [
+        -64.0,
+        13.5,
+        -75.3442
+      ],
+      "usb": [
+        -64.0679,
+        14.6853,
+        -75.3442
+      ],
+      "front": [
+        -55.5,
+        13.5,
+        -75.3442
+      ]
+    },
+    {
+      "deskId": 192,
+      "lobe": 6,
+      "floor": 4,
+      "room": 8,
+      "slot_j": 11,
+      "desk": [
+        -61.2535,
+        13.5,
+        -85.5942
+      ],
+      "usb": [
+        -61.3124,
+        14.6853,
+        -85.6282
+      ],
+      "front": [
+        -53.8923,
+        13.5,
+        -81.3442
+      ]
+    }
+  ],
+  "performance_and_triangles": {
+    "stored_triangles_in_glb": 354968,
+    "rendered_triangles_total": 689760,
+    "total_scene_objects": 6295,
+    "mesh_objects_count": 5555,
+    "unique_meshes_count": 248,
+    "estimated_draw_calls_without_instancing": 2643,
+    "estimated_draw_calls_with_threejs_instancing": 353,
+    "triangles_by_region_rendered": {
+      "dome_shells_and_ribs": 8480,
+      "roof_cloud_and_skylights": 19560,
+      "hub_exterior_and_interior": 24480,
+      "lobes_1_to_6_exterior_and_interior": 216264,
+      "desks_192_rendered": 235776,
+      "courtyards_ramps_and_platform": 79536,
+      "nature_trees_and_plants": 38472,
+      "colliders_and_nav_floors": 67192
+    },
+    "procedural_textures_count": 4,
+    "tree_count": 98,
+    "max_tris_per_tree": 360,
+    "collider_count": 4430,
+    "glb_size_bytes": 3737536,
+    "glb_size_mb": 3.564,
+    "previews": [
+      "blender/previews/stage_D/01_contour_check.png",
+      "blender/previews/stage_D/02_birdseye_45deg.png",
+      "blender/previews/stage_D/03_hub_human_view.png",
+      "blender/previews/stage_D/04_lobe_atrium_view.png",
+      "blender/previews/stage_D/05_courtyard_human_view.png",
+      "blender/previews/stage_D/06_courtyard_ramp_bot_human_view.png",
+      "blender/previews/stage_D/07_room_human_view.png",
+      "blender/previews/stage_D/08_fairy_view_0_1m.png",
+      "blender/previews/stage_D/09_low_sun_dome_no_shadow_check.png"
+    ]
+  },
+  "connectivity_and_distances": {
+    "grid_cell_m": 0.25,
+    "all_192_fronts_and_doors_reachable": true,
+    "unreachable_items": [],
+    "footbridge_2f_to_courtyard_walk_verified": true,
+    "ramp_bot_to_ring_walk_reachable": true,
+    "dome_no_shadow_verified": true,
+    "outer_ring_verification": {
+      "ring_walk_r_range_m": [
+        115.5,
+        119.5
+      ],
+      "ring_walk_min_clearance_to_roof_tip_m": 3.5,
+      "ring_walk_min_clearance_to_glass_wall_m": 6.25,
+      "ring_walk_min_clearance_to_inner_dome_m": 4.5,
+      "outer_trees_min_3d_clearance_to_inner_dome_m": 1.05,
+      "outer_trees_min_clearance_to_glass_wall_m": 10.7,
+      "tip_holo_min_clearance_to_glass_wall_m": 6.392,
+      "tip_holo_min_clearance_to_inner_dome_m": 9.7,
+      "all_strictly_between_wall_and_dome": true
+    },
+    "ramps_verification": [
+      {
+        "courtyard": 1,
+        "notch_deg": 0.0,
+        "width_m": 3.0,
+        "length_m": 78.924,
+        "grade": 0.05702,
+        "slope_ratio": "1:17.54",
+        "min_clearance_to_exterior_wall_m": 2.914
+      },
+      {
+        "courtyard": 2,
+        "notch_deg": 60.0,
+        "width_m": 3.0,
+        "length_m": 78.924,
+        "grade": 0.05702,
+        "slope_ratio": "1:17.54",
+        "min_clearance_to_exterior_wall_m": 2.914
+      },
+      {
+        "courtyard": 3,
+        "notch_deg": 120.0,
+        "width_m": 3.0,
+        "length_m": 78.924,
+        "grade": 0.05702,
+        "slope_ratio": "1:17.54",
+        "min_clearance_to_exterior_wall_m": 2.914
+      },
+      {
+        "courtyard": 4,
+        "notch_deg": 180.0,
+        "width_m": 3.0,
+        "length_m": 78.924,
+        "grade": 0.05702,
+        "slope_ratio": "1:17.54",
+        "min_clearance_to_exterior_wall_m": 2.914
+      },
+      {
+        "courtyard": 5,
+        "notch_deg": 240.0,
+        "width_m": 3.0,
+        "length_m": 78.924,
+        "grade": 0.05702,
+        "slope_ratio": "1:17.54",
+        "min_clearance_to_exterior_wall_m": 2.914
+      },
+      {
+        "courtyard": 6,
+        "notch_deg": 300.0,
+        "width_m": 3.0,
+        "length_m": 78.924,
+        "grade": 0.05702,
+        "slope_ratio": "1:17.54",
+        "min_clearance_to_exterior_wall_m": 2.914
+      }
+    ],
+    "distance_summary": {
+      "max_horizontal_m": 36.96,
+      "mean_horizontal_m": 24.72,
+      "max_vertical_m": 13.5,
+      "mean_vertical_m": 4.31,
+      "max_total_path_m": 39.65,
+      "mean_total_path_m": 29.03
+    },
+    "desk_distances": [
+      {
+        "deskId": 1,
+        "lobe": 1,
+        "floor": 1,
+        "room": 1,
+        "horizontal_m": 14.61,
+        "vertical_m": 0.0,
+        "total_path_m": 14.61
+      },
+      {
+        "deskId": 2,
+        "lobe": 1,
+        "floor": 1,
+        "room": 2,
+        "horizontal_m": 20.71,
+        "vertical_m": 0.0,
+        "total_path_m": 20.71
+      },
+      {
+        "deskId": 3,
+        "lobe": 1,
+        "floor": 1,
+        "room": 3,
+        "horizontal_m": 26.61,
+        "vertical_m": 0.0,
+        "total_path_m": 26.61
+      },
+      {
+        "deskId": 4,
+        "lobe": 1,
+        "floor": 1,
+        "room": 4,
+        "horizontal_m": 36.85,
+        "vertical_m": 0.0,
+        "total_path_m": 36.85
+      },
+      {
+        "deskId": 5,
+        "lobe": 1,
+        "floor": 1,
+        "room": 5,
+        "horizontal_m": 36.42,
+        "vertical_m": 0.0,
+        "total_path_m": 36.42
+      },
+      {
+        "deskId": 6,
+        "lobe": 1,
+        "floor": 1,
+        "room": 6,
+        "horizontal_m": 27.07,
+        "vertical_m": 0.0,
+        "total_path_m": 27.07
+      },
+      {
+        "deskId": 7,
+        "lobe": 1,
+        "floor": 1,
+        "room": 7,
+        "horizontal_m": 20.81,
+        "vertical_m": 0.0,
+        "total_path_m": 20.81
+      },
+      {
+        "deskId": 8,
+        "lobe": 1,
+        "floor": 1,
+        "room": 8,
+        "horizontal_m": 14.97,
+        "vertical_m": 0.0,
+        "total_path_m": 14.97
+      },
+      {
+        "deskId": 9,
+        "lobe": 1,
+        "floor": 2,
+        "room": 1,
+        "horizontal_m": 29.62,
+        "vertical_m": 0.0,
+        "total_path_m": 29.62
+      },
+      {
+        "deskId": 10,
+        "lobe": 1,
+        "floor": 2,
+        "room": 2,
+        "horizontal_m": 24.14,
+        "vertical_m": 0.0,
+        "total_path_m": 24.14
+      },
+      {
+        "deskId": 11,
+        "lobe": 1,
+        "floor": 2,
+        "room": 3,
+        "horizontal_m": 17.42,
+        "vertical_m": 0.0,
+        "total_path_m": 17.42
+      },
+      {
+        "deskId": 12,
+        "lobe": 1,
+        "floor": 2,
+        "room": 4,
+        "horizontal_m": 17.77,
+        "vertical_m": 0.0,
+        "total_path_m": 17.77
+      },
+      {
+        "deskId": 13,
+        "lobe": 1,
+        "floor": 2,
+        "room": 5,
+        "horizontal_m": 18.42,
+        "vertical_m": 0.0,
+        "total_path_m": 18.42
+      },
+      {
+        "deskId": 14,
+        "lobe": 1,
+        "floor": 2,
+        "room": 6,
+        "horizontal_m": 16.62,
+        "vertical_m": 0.0,
+        "total_path_m": 16.62
+      },
+      {
+        "deskId": 15,
+        "lobe": 1,
+        "floor": 2,
+        "room": 7,
+        "horizontal_m": 22.74,
+        "vertical_m": 0.0,
+        "total_path_m": 22.74
+      },
+      {
+        "deskId": 16,
+        "lobe": 1,
+        "floor": 2,
+        "room": 8,
+        "horizontal_m": 29.31,
+        "vertical_m": 0.0,
+        "total_path_m": 29.31
+      },
+      {
+        "deskId": 17,
+        "lobe": 1,
+        "floor": 3,
+        "room": 1,
+        "horizontal_m": 22.71,
+        "vertical_m": 9.0,
+        "total_path_m": 31.71
+      },
+      {
+        "deskId": 18,
+        "lobe": 1,
+        "floor": 3,
+        "room": 2,
+        "horizontal_m": 26.04,
+        "vertical_m": 9.0,
+        "total_path_m": 35.04
+      },
+      {
+        "deskId": 19,
+        "lobe": 1,
+        "floor": 3,
+        "room": 3,
+        "horizontal_m": 27.18,
+        "vertical_m": 4.5,
+        "total_path_m": 31.68
+      },
+      {
+        "deskId": 20,
+        "lobe": 1,
+        "floor": 3,
+        "room": 4,
+        "horizontal_m": 25.88,
+        "vertical_m": 4.5,
+        "total_path_m": 30.38
+      },
+      {
+        "deskId": 21,
+        "lobe": 1,
+        "floor": 3,
+        "room": 5,
+        "horizontal_m": 26.24,
+        "vertical_m": 4.5,
+        "total_path_m": 30.74
+      },
+      {
+        "deskId": 22,
+        "lobe": 1,
+        "floor": 3,
+        "room": 6,
+        "horizontal_m": 27.42,
+        "vertical_m": 4.5,
+        "total_path_m": 31.92
+      },
+      {
+        "deskId": 23,
+        "lobe": 1,
+        "floor": 3,
+        "room": 7,
+        "horizontal_m": 30.29,
+        "vertical_m": 4.5,
+        "total_path_m": 34.79
+      },
+      {
+        "deskId": 24,
+        "lobe": 1,
+        "floor": 3,
+        "room": 8,
+        "horizontal_m": 23.37,
+        "vertical_m": 9.0,
+        "total_path_m": 32.37
+      },
+      {
+        "deskId": 25,
+        "lobe": 1,
+        "floor": 4,
+        "room": 1,
+        "horizontal_m": 22.71,
+        "vertical_m": 13.5,
+        "total_path_m": 36.21
+      },
+      {
+        "deskId": 26,
+        "lobe": 1,
+        "floor": 4,
+        "room": 2,
+        "horizontal_m": 26.04,
+        "vertical_m": 13.5,
+        "total_path_m": 39.54
+      },
+      {
+        "deskId": 27,
+        "lobe": 1,
+        "floor": 4,
+        "room": 3,
+        "horizontal_m": 27.18,
+        "vertical_m": 9.0,
+        "total_path_m": 36.18
+      },
+      {
+        "deskId": 28,
+        "lobe": 1,
+        "floor": 4,
+        "room": 4,
+        "horizontal_m": 25.88,
+        "vertical_m": 9.0,
+        "total_path_m": 34.88
+      },
+      {
+        "deskId": 29,
+        "lobe": 1,
+        "floor": 4,
+        "room": 5,
+        "horizontal_m": 26.24,
+        "vertical_m": 9.0,
+        "total_path_m": 35.24
+      },
+      {
+        "deskId": 30,
+        "lobe": 1,
+        "floor": 4,
+        "room": 6,
+        "horizontal_m": 27.42,
+        "vertical_m": 9.0,
+        "total_path_m": 36.42
+      },
+      {
+        "deskId": 31,
+        "lobe": 1,
+        "floor": 4,
+        "room": 7,
+        "horizontal_m": 30.29,
+        "vertical_m": 9.0,
+        "total_path_m": 39.29
+      },
+      {
+        "deskId": 32,
+        "lobe": 1,
+        "floor": 4,
+        "room": 8,
+        "horizontal_m": 23.37,
+        "vertical_m": 13.5,
+        "total_path_m": 36.87
+      },
+      {
+        "deskId": 33,
+        "lobe": 2,
+        "floor": 1,
+        "room": 1,
+        "horizontal_m": 14.79,
+        "vertical_m": 0.0,
+        "total_path_m": 14.79
+      },
+      {
+        "deskId": 34,
+        "lobe": 2,
+        "floor": 1,
+        "room": 2,
+        "horizontal_m": 19.97,
+        "vertical_m": 0.0,
+        "total_path_m": 19.97
+      },
+      {
+        "deskId": 35,
+        "lobe": 2,
+        "floor": 1,
+        "room": 3,
+        "horizontal_m": 26.69,
+        "vertical_m": 0.0,
+        "total_path_m": 26.69
+      },
+      {
+        "deskId": 36,
+        "lobe": 2,
+        "floor": 1,
+        "room": 4,
+        "horizontal_m": 35.54,
+        "vertical_m": 0.0,
+        "total_path_m": 35.54
+      },
+      {
+        "deskId": 37,
+        "lobe": 2,
+        "floor": 1,
+        "room": 5,
+        "horizontal_m": 35.64,
+        "vertical_m": 0.0,
+        "total_path_m": 35.64
+      },
+      {
+        "deskId": 38,
+        "lobe": 2,
+        "floor": 1,
+        "room": 6,
+        "horizontal_m": 26.59,
+        "vertical_m": 0.0,
+        "total_path_m": 26.59
+      },
+      {
+        "deskId": 39,
+        "lobe": 2,
+        "floor": 1,
+        "room": 7,
+        "horizontal_m": 19.97,
+        "vertical_m": 0.0,
+        "total_path_m": 19.97
+      },
+      {
+        "deskId": 40,
+        "lobe": 2,
+        "floor": 1,
+        "room": 8,
+        "horizontal_m": 14.89,
+        "vertical_m": 0.0,
+        "total_path_m": 14.89
+      },
+      {
+        "deskId": 41,
+        "lobe": 2,
+        "floor": 2,
+        "room": 1,
+        "horizontal_m": 30.07,
+        "vertical_m": 0.0,
+        "total_path_m": 30.07
+      },
+      {
+        "deskId": 42,
+        "lobe": 2,
+        "floor": 2,
+        "room": 2,
+        "horizontal_m": 24.06,
+        "vertical_m": 0.0,
+        "total_path_m": 24.06
+      },
+      {
+        "deskId": 43,
+        "lobe": 2,
+        "floor": 2,
+        "room": 3,
+        "horizontal_m": 17.55,
+        "vertical_m": 0.0,
+        "total_path_m": 17.55
+      },
+      {
+        "deskId": 44,
+        "lobe": 2,
+        "floor": 2,
+        "room": 4,
+        "horizontal_m": 18.1,
+        "vertical_m": 0.0,
+        "total_path_m": 18.1
+      },
+      {
+        "deskId": 45,
+        "lobe": 2,
+        "floor": 2,
+        "room": 5,
+        "horizontal_m": 18.35,
+        "vertical_m": 0.0,
+        "total_path_m": 18.35
+      },
+      {
+        "deskId": 46,
+        "lobe": 2,
+        "floor": 2,
+        "room": 6,
+        "horizontal_m": 17.44,
+        "vertical_m": 0.0,
+        "total_path_m": 17.44
+      },
+      {
+        "deskId": 47,
+        "lobe": 2,
+        "floor": 2,
+        "room": 7,
+        "horizontal_m": 24.06,
+        "vertical_m": 0.0,
+        "total_path_m": 24.06
+      },
+      {
+        "deskId": 48,
+        "lobe": 2,
+        "floor": 2,
+        "room": 8,
+        "horizontal_m": 30.18,
+        "vertical_m": 0.0,
+        "total_path_m": 30.18
+      },
+      {
+        "deskId": 49,
+        "lobe": 2,
+        "floor": 3,
+        "room": 1,
+        "horizontal_m": 23.23,
+        "vertical_m": 9.0,
+        "total_path_m": 32.23
+      },
+      {
+        "deskId": 50,
+        "lobe": 2,
+        "floor": 3,
+        "room": 2,
+        "horizontal_m": 25.33,
+        "vertical_m": 9.0,
+        "total_path_m": 34.33
+      },
+      {
+        "deskId": 51,
+        "lobe": 2,
+        "floor": 3,
+        "room": 3,
+        "horizontal_m": 28.7,
+        "vertical_m": 4.5,
+        "total_path_m": 33.2
+      },
+      {
+        "deskId": 52,
+        "lobe": 2,
+        "floor": 3,
+        "room": 4,
+        "horizontal_m": 26.04,
+        "vertical_m": 4.5,
+        "total_path_m": 30.54
+      },
+      {
+        "deskId": 53,
+        "lobe": 2,
+        "floor": 3,
+        "room": 5,
+        "horizontal_m": 25.94,
+        "vertical_m": 4.5,
+        "total_path_m": 30.44
+      },
+      {
+        "deskId": 54,
+        "lobe": 2,
+        "floor": 3,
+        "room": 6,
+        "horizontal_m": 28.6,
+        "vertical_m": 4.5,
+        "total_path_m": 33.1
+      },
+      {
+        "deskId": 55,
+        "lobe": 2,
+        "floor": 3,
+        "room": 7,
+        "horizontal_m": 25.33,
+        "vertical_m": 9.0,
+        "total_path_m": 34.33
+      },
+      {
+        "deskId": 56,
+        "lobe": 2,
+        "floor": 3,
+        "room": 8,
+        "horizontal_m": 23.19,
+        "vertical_m": 9.0,
+        "total_path_m": 32.19
+      },
+      {
+        "deskId": 57,
+        "lobe": 2,
+        "floor": 4,
+        "room": 1,
+        "horizontal_m": 23.23,
+        "vertical_m": 13.5,
+        "total_path_m": 36.73
+      },
+      {
+        "deskId": 58,
+        "lobe": 2,
+        "floor": 4,
+        "room": 2,
+        "horizontal_m": 25.33,
+        "vertical_m": 13.5,
+        "total_path_m": 38.83
+      },
+      {
+        "deskId": 59,
+        "lobe": 2,
+        "floor": 4,
+        "room": 3,
+        "horizontal_m": 28.7,
+        "vertical_m": 9.0,
+        "total_path_m": 37.7
+      },
+      {
+        "deskId": 60,
+        "lobe": 2,
+        "floor": 4,
+        "room": 4,
+        "horizontal_m": 26.04,
+        "vertical_m": 9.0,
+        "total_path_m": 35.04
+      },
+      {
+        "deskId": 61,
+        "lobe": 2,
+        "floor": 4,
+        "room": 5,
+        "horizontal_m": 25.94,
+        "vertical_m": 9.0,
+        "total_path_m": 34.94
+      },
+      {
+        "deskId": 62,
+        "lobe": 2,
+        "floor": 4,
+        "room": 6,
+        "horizontal_m": 28.6,
+        "vertical_m": 9.0,
+        "total_path_m": 37.6
+      },
+      {
+        "deskId": 63,
+        "lobe": 2,
+        "floor": 4,
+        "room": 7,
+        "horizontal_m": 25.33,
+        "vertical_m": 13.5,
+        "total_path_m": 38.83
+      },
+      {
+        "deskId": 64,
+        "lobe": 2,
+        "floor": 4,
+        "room": 8,
+        "horizontal_m": 23.19,
+        "vertical_m": 13.5,
+        "total_path_m": 36.69
+      },
+      {
+        "deskId": 65,
+        "lobe": 3,
+        "floor": 1,
+        "room": 1,
+        "horizontal_m": 14.97,
+        "vertical_m": 0.0,
+        "total_path_m": 14.97
+      },
+      {
+        "deskId": 66,
+        "lobe": 3,
+        "floor": 1,
+        "room": 2,
+        "horizontal_m": 20.81,
+        "vertical_m": 0.0,
+        "total_path_m": 20.81
+      },
+      {
+        "deskId": 67,
+        "lobe": 3,
+        "floor": 1,
+        "room": 3,
+        "horizontal_m": 27.07,
+        "vertical_m": 0.0,
+        "total_path_m": 27.07
+      },
+      {
+        "deskId": 68,
+        "lobe": 3,
+        "floor": 1,
+        "room": 4,
+        "horizontal_m": 36.42,
+        "vertical_m": 0.0,
+        "total_path_m": 36.42
+      },
+      {
+        "deskId": 69,
+        "lobe": 3,
+        "floor": 1,
+        "room": 5,
+        "horizontal_m": 36.85,
+        "vertical_m": 0.0,
+        "total_path_m": 36.85
+      },
+      {
+        "deskId": 70,
+        "lobe": 3,
+        "floor": 1,
+        "room": 6,
+        "horizontal_m": 26.61,
+        "vertical_m": 0.0,
+        "total_path_m": 26.61
+      },
+      {
+        "deskId": 71,
+        "lobe": 3,
+        "floor": 1,
+        "room": 7,
+        "horizontal_m": 20.71,
+        "vertical_m": 0.0,
+        "total_path_m": 20.71
+      },
+      {
+        "deskId": 72,
+        "lobe": 3,
+        "floor": 1,
+        "room": 8,
+        "horizontal_m": 14.9,
+        "vertical_m": 0.0,
+        "total_path_m": 14.9
+      },
+      {
+        "deskId": 73,
+        "lobe": 3,
+        "floor": 2,
+        "room": 1,
+        "horizontal_m": 29.31,
+        "vertical_m": 0.0,
+        "total_path_m": 29.31
+      },
+      {
+        "deskId": 74,
+        "lobe": 3,
+        "floor": 2,
+        "room": 2,
+        "horizontal_m": 22.74,
+        "vertical_m": 0.0,
+        "total_path_m": 22.74
+      },
+      {
+        "deskId": 75,
+        "lobe": 3,
+        "floor": 2,
+        "room": 3,
+        "horizontal_m": 16.62,
+        "vertical_m": 0.0,
+        "total_path_m": 16.62
+      },
+      {
+        "deskId": 76,
+        "lobe": 3,
+        "floor": 2,
+        "room": 4,
+        "horizontal_m": 18.42,
+        "vertical_m": 0.0,
+        "total_path_m": 18.42
+      },
+      {
+        "deskId": 77,
+        "lobe": 3,
+        "floor": 2,
+        "room": 5,
+        "horizontal_m": 17.77,
+        "vertical_m": 0.0,
+        "total_path_m": 17.77
+      },
+      {
+        "deskId": 78,
+        "lobe": 3,
+        "floor": 2,
+        "room": 6,
+        "horizontal_m": 17.42,
+        "vertical_m": 0.0,
+        "total_path_m": 17.42
+      },
+      {
+        "deskId": 79,
+        "lobe": 3,
+        "floor": 2,
+        "room": 7,
+        "horizontal_m": 24.14,
+        "vertical_m": 0.0,
+        "total_path_m": 24.14
+      },
+      {
+        "deskId": 80,
+        "lobe": 3,
+        "floor": 2,
+        "room": 8,
+        "horizontal_m": 29.62,
+        "vertical_m": 0.0,
+        "total_path_m": 29.62
+      },
+      {
+        "deskId": 81,
+        "lobe": 3,
+        "floor": 3,
+        "room": 1,
+        "horizontal_m": 23.37,
+        "vertical_m": 9.0,
+        "total_path_m": 32.37
+      },
+      {
+        "deskId": 82,
+        "lobe": 3,
+        "floor": 3,
+        "room": 2,
+        "horizontal_m": 30.29,
+        "vertical_m": 4.5,
+        "total_path_m": 34.79
+      },
+      {
+        "deskId": 83,
+        "lobe": 3,
+        "floor": 3,
+        "room": 3,
+        "horizontal_m": 27.17,
+        "vertical_m": 4.5,
+        "total_path_m": 31.67
+      },
+      {
+        "deskId": 84,
+        "lobe": 3,
+        "floor": 3,
+        "room": 4,
+        "horizontal_m": 26.24,
+        "vertical_m": 4.5,
+        "total_path_m": 30.74
+      },
+      {
+        "deskId": 85,
+        "lobe": 3,
+        "floor": 3,
+        "room": 5,
+        "horizontal_m": 25.88,
+        "vertical_m": 4.5,
+        "total_path_m": 30.38
+      },
+      {
+        "deskId": 86,
+        "lobe": 3,
+        "floor": 3,
+        "room": 6,
+        "horizontal_m": 27.18,
+        "vertical_m": 4.5,
+        "total_path_m": 31.68
+      },
+      {
+        "deskId": 87,
+        "lobe": 3,
+        "floor": 3,
+        "room": 7,
+        "horizontal_m": 26.15,
+        "vertical_m": 9.0,
+        "total_path_m": 35.15
+      },
+      {
+        "deskId": 88,
+        "lobe": 3,
+        "floor": 3,
+        "room": 8,
+        "horizontal_m": 23.59,
+        "vertical_m": 9.0,
+        "total_path_m": 32.59
+      },
+      {
+        "deskId": 89,
+        "lobe": 3,
+        "floor": 4,
+        "room": 1,
+        "horizontal_m": 23.37,
+        "vertical_m": 13.5,
+        "total_path_m": 36.87
+      },
+      {
+        "deskId": 90,
+        "lobe": 3,
+        "floor": 4,
+        "room": 2,
+        "horizontal_m": 30.29,
+        "vertical_m": 9.0,
+        "total_path_m": 39.29
+      },
+      {
+        "deskId": 91,
+        "lobe": 3,
+        "floor": 4,
+        "room": 3,
+        "horizontal_m": 27.17,
+        "vertical_m": 9.0,
+        "total_path_m": 36.17
+      },
+      {
+        "deskId": 92,
+        "lobe": 3,
+        "floor": 4,
+        "room": 4,
+        "horizontal_m": 26.24,
+        "vertical_m": 9.0,
+        "total_path_m": 35.24
+      },
+      {
+        "deskId": 93,
+        "lobe": 3,
+        "floor": 4,
+        "room": 5,
+        "horizontal_m": 25.88,
+        "vertical_m": 9.0,
+        "total_path_m": 34.88
+      },
+      {
+        "deskId": 94,
+        "lobe": 3,
+        "floor": 4,
+        "room": 6,
+        "horizontal_m": 27.18,
+        "vertical_m": 9.0,
+        "total_path_m": 36.18
+      },
+      {
+        "deskId": 95,
+        "lobe": 3,
+        "floor": 4,
+        "room": 7,
+        "horizontal_m": 26.15,
+        "vertical_m": 13.5,
+        "total_path_m": 39.65
+      },
+      {
+        "deskId": 96,
+        "lobe": 3,
+        "floor": 4,
+        "room": 8,
+        "horizontal_m": 23.59,
+        "vertical_m": 13.5,
+        "total_path_m": 37.09
+      },
+      {
+        "deskId": 97,
+        "lobe": 4,
+        "floor": 1,
+        "room": 1,
+        "horizontal_m": 14.61,
+        "vertical_m": 0.0,
+        "total_path_m": 14.61
+      },
+      {
+        "deskId": 98,
+        "lobe": 4,
+        "floor": 1,
+        "room": 2,
+        "horizontal_m": 20.61,
+        "vertical_m": 0.0,
+        "total_path_m": 20.61
+      },
+      {
+        "deskId": 99,
+        "lobe": 4,
+        "floor": 1,
+        "room": 3,
+        "horizontal_m": 26.61,
+        "vertical_m": 0.0,
+        "total_path_m": 26.61
+      },
+      {
+        "deskId": 100,
+        "lobe": 4,
+        "floor": 1,
+        "room": 4,
+        "horizontal_m": 36.96,
+        "vertical_m": 0.0,
+        "total_path_m": 36.96
+      },
+      {
+        "deskId": 101,
+        "lobe": 4,
+        "floor": 1,
+        "room": 5,
+        "horizontal_m": 36.42,
+        "vertical_m": 0.0,
+        "total_path_m": 36.42
+      },
+      {
+        "deskId": 102,
+        "lobe": 4,
+        "floor": 1,
+        "room": 6,
+        "horizontal_m": 27.07,
+        "vertical_m": 0.0,
+        "total_path_m": 27.07
+      },
+      {
+        "deskId": 103,
+        "lobe": 4,
+        "floor": 1,
+        "room": 7,
+        "horizontal_m": 21.06,
+        "vertical_m": 0.0,
+        "total_path_m": 21.06
+      },
+      {
+        "deskId": 104,
+        "lobe": 4,
+        "floor": 1,
+        "room": 8,
+        "horizontal_m": 15.07,
+        "vertical_m": 0.0,
+        "total_path_m": 15.07
+      },
+      {
+        "deskId": 105,
+        "lobe": 4,
+        "floor": 2,
+        "room": 1,
+        "horizontal_m": 29.62,
+        "vertical_m": 0.0,
+        "total_path_m": 29.62
+      },
+      {
+        "deskId": 106,
+        "lobe": 4,
+        "floor": 2,
+        "room": 2,
+        "horizontal_m": 24.04,
+        "vertical_m": 0.0,
+        "total_path_m": 24.04
+      },
+      {
+        "deskId": 107,
+        "lobe": 4,
+        "floor": 2,
+        "room": 3,
+        "horizontal_m": 17.42,
+        "vertical_m": 0.0,
+        "total_path_m": 17.42
+      },
+      {
+        "deskId": 108,
+        "lobe": 4,
+        "floor": 2,
+        "room": 4,
+        "horizontal_m": 18.02,
+        "vertical_m": 0.0,
+        "total_path_m": 18.02
+      },
+      {
+        "deskId": 109,
+        "lobe": 4,
+        "floor": 2,
+        "room": 5,
+        "horizontal_m": 18.42,
+        "vertical_m": 0.0,
+        "total_path_m": 18.42
+      },
+      {
+        "deskId": 110,
+        "lobe": 4,
+        "floor": 2,
+        "room": 6,
+        "horizontal_m": 16.62,
+        "vertical_m": 0.0,
+        "total_path_m": 16.62
+      },
+      {
+        "deskId": 111,
+        "lobe": 4,
+        "floor": 2,
+        "room": 7,
+        "horizontal_m": 22.63,
+        "vertical_m": 0.0,
+        "total_path_m": 22.63
+      },
+      {
+        "deskId": 112,
+        "lobe": 4,
+        "floor": 2,
+        "room": 8,
+        "horizontal_m": 29.06,
+        "vertical_m": 0.0,
+        "total_path_m": 29.06
+      },
+      {
+        "deskId": 113,
+        "lobe": 4,
+        "floor": 3,
+        "room": 1,
+        "horizontal_m": 22.71,
+        "vertical_m": 9.0,
+        "total_path_m": 31.71
+      },
+      {
+        "deskId": 114,
+        "lobe": 4,
+        "floor": 3,
+        "room": 2,
+        "horizontal_m": 25.9,
+        "vertical_m": 9.0,
+        "total_path_m": 34.9
+      },
+      {
+        "deskId": 115,
+        "lobe": 4,
+        "floor": 3,
+        "room": 3,
+        "horizontal_m": 27.18,
+        "vertical_m": 4.5,
+        "total_path_m": 31.68
+      },
+      {
+        "deskId": 116,
+        "lobe": 4,
+        "floor": 3,
+        "room": 4,
+        "horizontal_m": 26.24,
+        "vertical_m": 4.5,
+        "total_path_m": 30.74
+      },
+      {
+        "deskId": 117,
+        "lobe": 4,
+        "floor": 3,
+        "room": 5,
+        "horizontal_m": 26.24,
+        "vertical_m": 4.5,
+        "total_path_m": 30.74
+      },
+      {
+        "deskId": 118,
+        "lobe": 4,
+        "floor": 3,
+        "room": 6,
+        "horizontal_m": 27.17,
+        "vertical_m": 4.5,
+        "total_path_m": 31.67
+      },
+      {
+        "deskId": 119,
+        "lobe": 4,
+        "floor": 3,
+        "room": 7,
+        "horizontal_m": 30.39,
+        "vertical_m": 4.5,
+        "total_path_m": 34.89
+      },
+      {
+        "deskId": 120,
+        "lobe": 4,
+        "floor": 3,
+        "room": 8,
+        "horizontal_m": 23.47,
+        "vertical_m": 9.0,
+        "total_path_m": 32.47
+      },
+      {
+        "deskId": 121,
+        "lobe": 4,
+        "floor": 4,
+        "room": 1,
+        "horizontal_m": 22.71,
+        "vertical_m": 13.5,
+        "total_path_m": 36.21
+      },
+      {
+        "deskId": 122,
+        "lobe": 4,
+        "floor": 4,
+        "room": 2,
+        "horizontal_m": 25.9,
+        "vertical_m": 13.5,
+        "total_path_m": 39.4
+      },
+      {
+        "deskId": 123,
+        "lobe": 4,
+        "floor": 4,
+        "room": 3,
+        "horizontal_m": 27.18,
+        "vertical_m": 9.0,
+        "total_path_m": 36.18
+      },
+      {
+        "deskId": 124,
+        "lobe": 4,
+        "floor": 4,
+        "room": 4,
+        "horizontal_m": 26.24,
+        "vertical_m": 9.0,
+        "total_path_m": 35.24
+      },
+      {
+        "deskId": 125,
+        "lobe": 4,
+        "floor": 4,
+        "room": 5,
+        "horizontal_m": 26.24,
+        "vertical_m": 9.0,
+        "total_path_m": 35.24
+      },
+      {
+        "deskId": 126,
+        "lobe": 4,
+        "floor": 4,
+        "room": 6,
+        "horizontal_m": 27.17,
+        "vertical_m": 9.0,
+        "total_path_m": 36.17
+      },
+      {
+        "deskId": 127,
+        "lobe": 4,
+        "floor": 4,
+        "room": 7,
+        "horizontal_m": 30.39,
+        "vertical_m": 9.0,
+        "total_path_m": 39.39
+      },
+      {
+        "deskId": 128,
+        "lobe": 4,
+        "floor": 4,
+        "room": 8,
+        "horizontal_m": 23.47,
+        "vertical_m": 13.5,
+        "total_path_m": 36.97
+      },
+      {
+        "deskId": 129,
+        "lobe": 5,
+        "floor": 1,
+        "room": 1,
+        "horizontal_m": 14.89,
+        "vertical_m": 0.0,
+        "total_path_m": 14.89
+      },
+      {
+        "deskId": 130,
+        "lobe": 5,
+        "floor": 1,
+        "room": 2,
+        "horizontal_m": 20.22,
+        "vertical_m": 0.0,
+        "total_path_m": 20.22
+      },
+      {
+        "deskId": 131,
+        "lobe": 5,
+        "floor": 1,
+        "room": 3,
+        "horizontal_m": 26.84,
+        "vertical_m": 0.0,
+        "total_path_m": 26.84
+      },
+      {
+        "deskId": 132,
+        "lobe": 5,
+        "floor": 1,
+        "room": 4,
+        "horizontal_m": 35.64,
+        "vertical_m": 0.0,
+        "total_path_m": 35.64
+      },
+      {
+        "deskId": 133,
+        "lobe": 5,
+        "floor": 1,
+        "room": 5,
+        "horizontal_m": 35.54,
+        "vertical_m": 0.0,
+        "total_path_m": 35.54
+      },
+      {
+        "deskId": 134,
+        "lobe": 5,
+        "floor": 1,
+        "room": 6,
+        "horizontal_m": 26.94,
+        "vertical_m": 0.0,
+        "total_path_m": 26.94
+      },
+      {
+        "deskId": 135,
+        "lobe": 5,
+        "floor": 1,
+        "room": 7,
+        "horizontal_m": 20.22,
+        "vertical_m": 0.0,
+        "total_path_m": 20.22
+      },
+      {
+        "deskId": 136,
+        "lobe": 5,
+        "floor": 1,
+        "room": 8,
+        "horizontal_m": 14.79,
+        "vertical_m": 0.0,
+        "total_path_m": 14.79
+      },
+      {
+        "deskId": 137,
+        "lobe": 5,
+        "floor": 2,
+        "room": 1,
+        "horizontal_m": 30.18,
+        "vertical_m": 0.0,
+        "total_path_m": 30.18
+      },
+      {
+        "deskId": 138,
+        "lobe": 5,
+        "floor": 2,
+        "room": 2,
+        "horizontal_m": 23.81,
+        "vertical_m": 0.0,
+        "total_path_m": 23.81
+      },
+      {
+        "deskId": 139,
+        "lobe": 5,
+        "floor": 2,
+        "room": 3,
+        "horizontal_m": 17.19,
+        "vertical_m": 0.0,
+        "total_path_m": 17.19
+      },
+      {
+        "deskId": 140,
+        "lobe": 5,
+        "floor": 2,
+        "room": 4,
+        "horizontal_m": 18.35,
+        "vertical_m": 0.0,
+        "total_path_m": 18.35
+      },
+      {
+        "deskId": 141,
+        "lobe": 5,
+        "floor": 2,
+        "room": 5,
+        "horizontal_m": 18.1,
+        "vertical_m": 0.0,
+        "total_path_m": 18.1
+      },
+      {
+        "deskId": 142,
+        "lobe": 5,
+        "floor": 2,
+        "room": 6,
+        "horizontal_m": 17.3,
+        "vertical_m": 0.0,
+        "total_path_m": 17.3
+      },
+      {
+        "deskId": 143,
+        "lobe": 5,
+        "floor": 2,
+        "room": 7,
+        "horizontal_m": 23.81,
+        "vertical_m": 0.0,
+        "total_path_m": 23.81
+      },
+      {
+        "deskId": 144,
+        "lobe": 5,
+        "floor": 2,
+        "room": 8,
+        "horizontal_m": 30.07,
+        "vertical_m": 0.0,
+        "total_path_m": 30.07
+      },
+      {
+        "deskId": 145,
+        "lobe": 5,
+        "floor": 3,
+        "room": 1,
+        "horizontal_m": 23.23,
+        "vertical_m": 9.0,
+        "total_path_m": 32.23
+      },
+      {
+        "deskId": 146,
+        "lobe": 5,
+        "floor": 3,
+        "room": 2,
+        "horizontal_m": 25.23,
+        "vertical_m": 9.0,
+        "total_path_m": 34.23
+      },
+      {
+        "deskId": 147,
+        "lobe": 5,
+        "floor": 3,
+        "room": 3,
+        "horizontal_m": 28.45,
+        "vertical_m": 4.5,
+        "total_path_m": 32.95
+      },
+      {
+        "deskId": 148,
+        "lobe": 5,
+        "floor": 3,
+        "room": 4,
+        "horizontal_m": 26.04,
+        "vertical_m": 4.5,
+        "total_path_m": 30.54
+      },
+      {
+        "deskId": 149,
+        "lobe": 5,
+        "floor": 3,
+        "room": 5,
+        "horizontal_m": 25.94,
+        "vertical_m": 4.5,
+        "total_path_m": 30.44
+      },
+      {
+        "deskId": 150,
+        "lobe": 5,
+        "floor": 3,
+        "room": 6,
+        "horizontal_m": 28.35,
+        "vertical_m": 4.5,
+        "total_path_m": 32.85
+      },
+      {
+        "deskId": 151,
+        "lobe": 5,
+        "floor": 3,
+        "room": 7,
+        "horizontal_m": 25.23,
+        "vertical_m": 9.0,
+        "total_path_m": 34.23
+      },
+      {
+        "deskId": 152,
+        "lobe": 5,
+        "floor": 3,
+        "room": 8,
+        "horizontal_m": 23.19,
+        "vertical_m": 9.0,
+        "total_path_m": 32.19
+      },
+      {
+        "deskId": 153,
+        "lobe": 5,
+        "floor": 4,
+        "room": 1,
+        "horizontal_m": 23.23,
+        "vertical_m": 13.5,
+        "total_path_m": 36.73
+      },
+      {
+        "deskId": 154,
+        "lobe": 5,
+        "floor": 4,
+        "room": 2,
+        "horizontal_m": 25.23,
+        "vertical_m": 13.5,
+        "total_path_m": 38.73
+      },
+      {
+        "deskId": 155,
+        "lobe": 5,
+        "floor": 4,
+        "room": 3,
+        "horizontal_m": 28.45,
+        "vertical_m": 9.0,
+        "total_path_m": 37.45
+      },
+      {
+        "deskId": 156,
+        "lobe": 5,
+        "floor": 4,
+        "room": 4,
+        "horizontal_m": 26.04,
+        "vertical_m": 9.0,
+        "total_path_m": 35.04
+      },
+      {
+        "deskId": 157,
+        "lobe": 5,
+        "floor": 4,
+        "room": 5,
+        "horizontal_m": 25.94,
+        "vertical_m": 9.0,
+        "total_path_m": 34.94
+      },
+      {
+        "deskId": 158,
+        "lobe": 5,
+        "floor": 4,
+        "room": 6,
+        "horizontal_m": 28.35,
+        "vertical_m": 9.0,
+        "total_path_m": 37.35
+      },
+      {
+        "deskId": 159,
+        "lobe": 5,
+        "floor": 4,
+        "room": 7,
+        "horizontal_m": 25.23,
+        "vertical_m": 13.5,
+        "total_path_m": 38.73
+      },
+      {
+        "deskId": 160,
+        "lobe": 5,
+        "floor": 4,
+        "room": 8,
+        "horizontal_m": 23.19,
+        "vertical_m": 13.5,
+        "total_path_m": 36.69
+      },
+      {
+        "deskId": 161,
+        "lobe": 6,
+        "floor": 1,
+        "room": 1,
+        "horizontal_m": 15.07,
+        "vertical_m": 0.0,
+        "total_path_m": 15.07
+      },
+      {
+        "deskId": 162,
+        "lobe": 6,
+        "floor": 1,
+        "room": 2,
+        "horizontal_m": 21.06,
+        "vertical_m": 0.0,
+        "total_path_m": 21.06
+      },
+      {
+        "deskId": 163,
+        "lobe": 6,
+        "floor": 1,
+        "room": 3,
+        "horizontal_m": 27.07,
+        "vertical_m": 0.0,
+        "total_path_m": 27.07
+      },
+      {
+        "deskId": 164,
+        "lobe": 6,
+        "floor": 1,
+        "room": 4,
+        "horizontal_m": 36.42,
+        "vertical_m": 0.0,
+        "total_path_m": 36.42
+      },
+      {
+        "deskId": 165,
+        "lobe": 6,
+        "floor": 1,
+        "room": 5,
+        "horizontal_m": 36.96,
+        "vertical_m": 0.0,
+        "total_path_m": 36.96
+      },
+      {
+        "deskId": 166,
+        "lobe": 6,
+        "floor": 1,
+        "room": 6,
+        "horizontal_m": 26.61,
+        "vertical_m": 0.0,
+        "total_path_m": 26.61
+      },
+      {
+        "deskId": 167,
+        "lobe": 6,
+        "floor": 1,
+        "room": 7,
+        "horizontal_m": 20.61,
+        "vertical_m": 0.0,
+        "total_path_m": 20.61
+      },
+      {
+        "deskId": 168,
+        "lobe": 6,
+        "floor": 1,
+        "room": 8,
+        "horizontal_m": 14.9,
+        "vertical_m": 0.0,
+        "total_path_m": 14.9
+      },
+      {
+        "deskId": 169,
+        "lobe": 6,
+        "floor": 2,
+        "room": 1,
+        "horizontal_m": 29.06,
+        "vertical_m": 0.0,
+        "total_path_m": 29.06
+      },
+      {
+        "deskId": 170,
+        "lobe": 6,
+        "floor": 2,
+        "room": 2,
+        "horizontal_m": 22.63,
+        "vertical_m": 0.0,
+        "total_path_m": 22.63
+      },
+      {
+        "deskId": 171,
+        "lobe": 6,
+        "floor": 2,
+        "room": 3,
+        "horizontal_m": 16.62,
+        "vertical_m": 0.0,
+        "total_path_m": 16.62
+      },
+      {
+        "deskId": 172,
+        "lobe": 6,
+        "floor": 2,
+        "room": 4,
+        "horizontal_m": 18.42,
+        "vertical_m": 0.0,
+        "total_path_m": 18.42
+      },
+      {
+        "deskId": 173,
+        "lobe": 6,
+        "floor": 2,
+        "room": 5,
+        "horizontal_m": 18.02,
+        "vertical_m": 0.0,
+        "total_path_m": 18.02
+      },
+      {
+        "deskId": 174,
+        "lobe": 6,
+        "floor": 2,
+        "room": 6,
+        "horizontal_m": 17.42,
+        "vertical_m": 0.0,
+        "total_path_m": 17.42
+      },
+      {
+        "deskId": 175,
+        "lobe": 6,
+        "floor": 2,
+        "room": 7,
+        "horizontal_m": 24.04,
+        "vertical_m": 0.0,
+        "total_path_m": 24.04
+      },
+      {
+        "deskId": 176,
+        "lobe": 6,
+        "floor": 2,
+        "room": 8,
+        "horizontal_m": 29.62,
+        "vertical_m": 0.0,
+        "total_path_m": 29.62
+      },
+      {
+        "deskId": 177,
+        "lobe": 6,
+        "floor": 3,
+        "room": 1,
+        "horizontal_m": 23.47,
+        "vertical_m": 9.0,
+        "total_path_m": 32.47
+      },
+      {
+        "deskId": 178,
+        "lobe": 6,
+        "floor": 3,
+        "room": 2,
+        "horizontal_m": 30.39,
+        "vertical_m": 4.5,
+        "total_path_m": 34.89
+      },
+      {
+        "deskId": 179,
+        "lobe": 6,
+        "floor": 3,
+        "room": 3,
+        "horizontal_m": 27.42,
+        "vertical_m": 4.5,
+        "total_path_m": 31.92
+      },
+      {
+        "deskId": 180,
+        "lobe": 6,
+        "floor": 3,
+        "room": 4,
+        "horizontal_m": 26.24,
+        "vertical_m": 4.5,
+        "total_path_m": 30.74
+      },
+      {
+        "deskId": 181,
+        "lobe": 6,
+        "floor": 3,
+        "room": 5,
+        "horizontal_m": 25.88,
+        "vertical_m": 4.5,
+        "total_path_m": 30.38
+      },
+      {
+        "deskId": 182,
+        "lobe": 6,
+        "floor": 3,
+        "room": 6,
+        "horizontal_m": 27.18,
+        "vertical_m": 4.5,
+        "total_path_m": 31.68
+      },
+      {
+        "deskId": 183,
+        "lobe": 6,
+        "floor": 3,
+        "room": 7,
+        "horizontal_m": 25.79,
+        "vertical_m": 9.0,
+        "total_path_m": 34.79
+      },
+      {
+        "deskId": 184,
+        "lobe": 6,
+        "floor": 3,
+        "room": 8,
+        "horizontal_m": 23.59,
+        "vertical_m": 9.0,
+        "total_path_m": 32.59
+      },
+      {
+        "deskId": 185,
+        "lobe": 6,
+        "floor": 4,
+        "room": 1,
+        "horizontal_m": 23.47,
+        "vertical_m": 13.5,
+        "total_path_m": 36.97
+      },
+      {
+        "deskId": 186,
+        "lobe": 6,
+        "floor": 4,
+        "room": 2,
+        "horizontal_m": 30.39,
+        "vertical_m": 9.0,
+        "total_path_m": 39.39
+      },
+      {
+        "deskId": 187,
+        "lobe": 6,
+        "floor": 4,
+        "room": 3,
+        "horizontal_m": 27.42,
+        "vertical_m": 9.0,
+        "total_path_m": 36.42
+      },
+      {
+        "deskId": 188,
+        "lobe": 6,
+        "floor": 4,
+        "room": 4,
+        "horizontal_m": 26.24,
+        "vertical_m": 9.0,
+        "total_path_m": 35.24
+      },
+      {
+        "deskId": 189,
+        "lobe": 6,
+        "floor": 4,
+        "room": 5,
+        "horizontal_m": 25.88,
+        "vertical_m": 9.0,
+        "total_path_m": 34.88
+      },
+      {
+        "deskId": 190,
+        "lobe": 6,
+        "floor": 4,
+        "room": 6,
+        "horizontal_m": 27.18,
+        "vertical_m": 9.0,
+        "total_path_m": 36.18
+      },
+      {
+        "deskId": 191,
+        "lobe": 6,
+        "floor": 4,
+        "room": 7,
+        "horizontal_m": 25.79,
+        "vertical_m": 13.5,
+        "total_path_m": 39.29
+      },
+      {
+        "deskId": 192,
+        "lobe": 6,
+        "floor": 4,
+        "room": 8,
+        "horizontal_m": 23.59,
+        "vertical_m": 13.5,
+        "total_path_m": 37.09
+      }
+    ]
+  }
+}
