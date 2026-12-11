@@ -15,6 +15,8 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_GLB_PATH = PROJECT_ROOT / "public" / "world.glb"
 DEFAULT_TREES_PATH = PROJECT_ROOT / "public" / "trees.json"
+DEFAULT_MARKERS_PATH = PROJECT_ROOT / "blender" / "world_markers.json"
+DEFAULT_PUBLIC_MARKERS_PATH = PROJECT_ROOT / "public" / "world_markers.json"
 
 
 def parse_glb_json(glb_path: Path) -> dict:
@@ -103,6 +105,24 @@ def verify_world_glb(glb_path: Path, stage: str = "D") -> int:
     ext_used = set(gltf.get("extensionsUsed", []))
 
     stored_tris, rendered_tris, dome_tris, est_draw_calls = count_gltf_triangles(gltf)
+
+    wm_data: dict = {}
+    if DEFAULT_MARKERS_PATH.exists():
+        try:
+            wm_data = json.loads(DEFAULT_MARKERS_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            wm_data = {}
+
+    pub_wm_data: dict = {}
+    if DEFAULT_PUBLIC_MARKERS_PATH.exists():
+        try:
+            pub_wm_data = json.loads(DEFAULT_PUBLIC_MARKERS_PATH.read_text(encoding="utf-8"))
+        except Exception:
+            pub_wm_data = {}
+
+    json_colliders = wm_data.get("colliders", []) if isinstance(wm_data, dict) else []
+    pub_json_colliders = pub_wm_data.get("colliders", []) if isinstance(pub_wm_data, dict) else []
+    json_collider_names = [c.get("name", "") for c in json_colliders if isinstance(c, dict)]
 
     checks: list[tuple[str, bool, str]] = []
 
@@ -219,7 +239,7 @@ def verify_world_glb(glb_path: Path, stage: str = "D") -> int:
 
     # 確認已刪除之凹口空地物件、區域與水材質皆不存在
     removed_nodes = [
-        nm for nm in sorted(node_map)
+        nm for nm in sorted(set(node_map) | set(json_collider_names))
         if nm.startswith(("zone_pocket_", "ring_se_", "collider_pocket", "collider_planetarium"))
         or nm in ("planetarium_ne", "ring_ne", "bridge_sw", "mist_s")
     ]
@@ -230,7 +250,7 @@ def verify_world_glb(glb_path: Path, stage: str = "D") -> int:
         f"殘留節點={removed_nodes}, 殘留材質={removed_mats}" if (removed_nodes or removed_mats) else "零殘留",
     )
 
-    # 3. 樓層可站立地面與碰撞網格
+    # 3. 樓層可站立地面與 JSON 碰撞體（world.glb 不再含 collider_* 網格）
     req_floors = [("floor_L0", 0.0)] if stage == "A" else [
         ("floor_L0", 0.0), ("floor_L1", 4.5), ("floor_L2", 9.0), ("floor_L3", 13.5)
     ]
@@ -242,9 +262,55 @@ def verify_world_glb(glb_path: Path, stage: str = "D") -> int:
     )
     check(f"可站立地面 {[f[0] for f in req_floors]} 存在且自訂屬性 y 正確", floors_ok, f"共 {len(req_floors)} 層")
 
-    collider_nodes = [name for name, n in node_map.items() if name.startswith("collider_") and "mesh" in n]
+    collider_nodes = [name for name in node_map if name.startswith("collider_")]
+    check(
+        "world.glb 已移出所有 collider_* 網格（0 個殘留）",
+        len(collider_nodes) == 0,
+        f"殘留={collider_nodes[:5]}" if collider_nodes else "0 個殘留",
+    )
+
     min_cols = 40 if stage == "A" else 300
-    check(f"collider_* 隱藏碰撞網格存在 (>= {min_cols})", len(collider_nodes) >= min_cols, f"共 {len(collider_nodes)} 個")
+
+    def _valid_col_entry(c: object) -> bool:
+        if not isinstance(c, dict):
+            return False
+        nm = c.get("name")
+        ctr = c.get("center")
+        sz = c.get("size")
+        qt = c.get("quaternion")
+        fl = c.get("floor")
+        zn = c.get("zone")
+        if not (isinstance(nm, str) and nm.startswith("collider_")):
+            return False
+        if not (isinstance(ctr, list) and len(ctr) == 3 and all(isinstance(v, (int, float)) for v in ctr)):
+            return False
+        if not (isinstance(sz, list) and len(sz) == 3 and all(isinstance(v, (int, float)) and v > 0 for v in sz)):
+            return False
+        if not (isinstance(qt, list) and len(qt) == 4 and all(isinstance(v, (int, float)) for v in qt)):
+            return False
+        qnorm = sum(float(v) * float(v) for v in qt)
+        if abs(qnorm - 1.0) > 1e-2:
+            return False
+        if not ((isinstance(fl, str) and bool(fl)) or (isinstance(zn, str) and bool(zn))):
+            return False
+        return True
+
+    cols_schema_ok = (
+        isinstance(json_colliders, list)
+        and len(json_colliders) >= min_cols
+        and all(_valid_col_entry(c) for c in json_colliders)
+    )
+    pub_sync_ok = (
+        DEFAULT_PUBLIC_MARKERS_PATH.exists()
+        and isinstance(pub_json_colliders, list)
+        and len(pub_json_colliders) == len(json_colliders)
+        and (len(json_colliders) > 0 and pub_json_colliders[0] == json_colliders[0] and pub_json_colliders[-1] == json_colliders[-1])
+    )
+    check(
+        f"world_markers.json (blender/ 與 public/ 同步) colliders 欄位存在 (>= {min_cols}) 且結構完整",
+        cols_schema_ok and pub_sync_ok,
+        f"blender={len(json_colliders)}, public={len(pub_json_colliders)}, schema_ok={cols_schema_ok}, sync_ok={pub_sync_ok}",
+    )
 
     # 4. Stage B+：大廳出生點、6 屋中庭 shaft_1..6、門標記與 192 台 iMac G3 桌機
     if stage in ("B", "C", "D"):
@@ -337,7 +403,7 @@ def verify_world_glb(glb_path: Path, stage: str = "D") -> int:
             f"hub_chand_meshes={len(hub_ch_meshes)}, lobe_chand_meshes={len(lobe_ch_meshes)}",
         )
 
-    # 5. Stage C+：高一層戶外中庭（電梯、緩坡、步橋出口）、樹與 light_* (<= 96)
+    # 5. Stage C+：高一層戶外中庭（電梯、步橋出口、無殘留緩坡）、樹與 light_* (<= 96)
     if stage in ("C", "D"):
         lifts_ok = all(
             f"lift_ct_{n}" in node_map
@@ -352,20 +418,15 @@ def verify_world_glb(glb_path: Path, stage: str = "D") -> int:
         )
         check("exit_ct_1_a/b .. exit_ct_6_a/b 步橋接平台地面點全部存在", exits_ct_ok, "共 12 個")
 
-        ramps_ok = True
-        ramp_detail = ""
-        for n in range(1, 7):
-            rt = node_map.get(f"ramp_{n}_top", {}).get("extras", {})
-            rb = node_map.get(f"ramp_{n}_bot", {}).get("extras", {})
-            for rex in (rt, rb):
-                w = float(rex.get("width", 0))
-                g = float(rex.get("grade", 999))
-                ln = float(rex.get("length", 0))
-                if not (abs(w - 3.0) < 0.05 and 0 < g <= (1.0 / 12.0 + 1e-4) and ln >= 54.0):
-                    ramps_ok = False
-            if n == 1:
-                ramp_detail = f"width={rt.get('width')}, grade={rt.get('grade')}, length={rt.get('length')}"
-        check("ramp_1..6_top/bot 存在且 width=3, grade<=1:12, length>=54m", ramps_ok, ramp_detail)
+        leftover_ramps = [
+            nm for nm in sorted(set(node_map) | set(json_collider_names))
+            if nm.startswith(("ramp_", "collider_ramp_"))
+        ]
+        check(
+            "已移除六條緩坡標記 (ramp_1..6_top/bot) 與緩坡碰撞體 (collider_ramp_*)",
+            len(leftover_ramps) == 0,
+            f"殘留={leftover_ramps[:6]}" if leftover_ramps else "零殘留",
+        )
 
         light_nodes = [(name, n) for name, n in sorted(node_map.items()) if name.startswith("light_")]
         lights_valid = all(
@@ -388,13 +449,36 @@ def verify_world_glb(glb_path: Path, stage: str = "D") -> int:
             try:
                 tdata = json.loads(DEFAULT_TREES_PATH.read_text(encoding="utf-8"))
                 tlist = tdata.get("trees", tdata) if isinstance(tdata, dict) else tdata
-                trees_json_ok = isinstance(tlist, list) and len(tlist) <= 140
-                trees_detail = f"trees={len(tlist)}"
+                shrub_cnt = int(tdata.get("shrub_count", 0)) if isinstance(tdata, dict) else 0
+                trees_json_ok = isinstance(tlist, list) and len(tlist) <= 220 and shrub_cnt <= 150
+                trees_detail = f"trees={len(tlist)} (<=220), shrubs={shrub_cnt} (<=150)"
             except Exception as ex:
                 trees_detail = str(ex)
-        check("public/trees.json 存在且記錄棵數 <= 140", trees_json_ok, trees_detail)
+        check("public/trees.json 存在且樹總數 <= 220、灌木總數 <= 150", trees_json_ok, trees_detail)
 
-    # 6. Stage D：合併燈帶與建築外殼／室內分組合併物件檢查
+        req_court_prefixes = (
+            "court_paving_",
+            "court_path_",
+            "court_bed_",
+            "court_tree_",
+            "court_shrub_",
+            "court_bench_",
+            "court_lamp_",
+            "court_sculpture_",
+            "court_pergola_",
+        )
+        missing_court_pfx = [
+            pfx for pfx in req_court_prefixes
+            if not any(nm.startswith(pfx) and "mesh" in node_map[nm] for nm in node_map)
+        ]
+        court_colliders = [nm for nm in (set(node_map) | set(json_collider_names)) if nm.startswith("collider_court_")]
+        check(
+            "凹口花園九類物件 (court_paving/path/bed/tree/shrub/bench/lamp/sculpture/pergola_N) 皆存在且無 collider_court_*",
+            len(missing_court_pfx) == 0 and len(court_colliders) == 0,
+            f"缺類={missing_court_pfx}, 多餘碰撞={court_colliders}" if (missing_court_pfx or court_colliders) else "九類齊全且零新增碰撞體",
+        )
+
+    # 6. Stage D：合併燈帶、建築外殼／室內分組合併與連通／禁區／預算驗證
     if stage == "D":
         check(
             "em_strips_warm 與 em_strips_cool 合併燈帶網格皆存在",
@@ -410,6 +494,53 @@ def verify_world_glb(glb_path: Path, stage: str = "D") -> int:
             "建築外殼與室內分開合併 (bldg_hub_exterior/interior, bldg_lobe1..6_exterior/interior)",
             len(missing_groups) == 0,
             f"缺少: {missing_groups}" if missing_groups else "共 14 個分組網格齊全",
+        )
+
+        conn = wm_data.get("connectivity_and_distances", {}) if isinstance(wm_data, dict) else {}
+        outer_rep = conn.get("outer_ring_verification", {}) if isinstance(conn, dict) else {}
+        perf_rep = wm_data.get("performance_and_triangles", {}) if isinstance(wm_data, dict) else {}
+        inst_dc = int(perf_rep.get("estimated_draw_calls_with_threejs_instancing", 9999))
+        court_props_list = wm_data.get("court_props", []) if isinstance(wm_data, dict) else []
+
+        check(
+            "實例化後估計 draw calls <= 800 且 world_markers.json 含 court_props",
+            inst_dc <= 800 and isinstance(court_props_list, list) and len(court_props_list) > 0,
+            f"instanced_draw_calls={inst_dc}, court_props={len(court_props_list)}",
+        )
+        check(
+            "中庭平台可由 lift_ct_n 到達 (courtyard_reachable_via_lift_ct_n=true)",
+            conn.get("courtyard_reachable_via_lift_ct_n") is True,
+            f"value={conn.get('courtyard_reachable_via_lift_ct_n')}",
+        )
+        check(
+            "平台與建築之間可由玻璃橋連通 (courtyard_to_building_via_bridges_verified=true)",
+            conn.get("courtyard_to_building_via_bridges_verified") is True,
+            f"value={conn.get('courtyard_to_building_via_bridges_verified')}",
+        )
+        check(
+            "六個凹口放射步道連通平台與環城步道 (notch_radial_paths_connect_courtyard_and_ring_walk=true)",
+            conn.get("notch_radial_paths_connect_courtyard_and_ring_walk") is True,
+            f"value={conn.get('notch_radial_paths_connect_courtyard_and_ring_walk')}",
+        )
+        check(
+            "all_192_fronts_and_doors_reachable 仍為 true",
+            conn.get("all_192_fronts_and_doors_reachable") is True,
+            f"unreachable={conn.get('unreachable_items')}",
+        )
+        check(
+            "所有凹口新物件都在外罩內殼之內且未進入禁區 (court_garden_all_inside_dome_and_outside_forbidden_zones=true)",
+            conn.get("court_garden_all_inside_dome_and_outside_forbidden_zones") is True,
+            f"violations={conn.get('court_forbidden_violations')}",
+        )
+        check(
+            "all_strictly_between_wall_and_dome 仍為 true",
+            outer_rep.get("all_strictly_between_wall_and_dome") is True,
+            f"value={outer_rep.get('all_strictly_between_wall_and_dome')}",
+        )
+        check(
+            "已移除 ramp_bot_to_ring_walk_reachable 與 ramps 欄位",
+            ("ramp_bot_to_ring_walk_reachable" not in conn) and ("ramps" not in wm_data),
+            "無殘留欄位",
         )
 
     # 7. 材質名稱檢查（已移除 mat_water 與 mat_mirror_water）

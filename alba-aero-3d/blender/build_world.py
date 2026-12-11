@@ -12,7 +12,8 @@ alba aero — 白色流線未來風 6 屋花形建築 3D 世界建置腳本 (Ble
 輸出：
   - blender/world.blend
   - public/world.glb (GLB, +Y Up, 套用修改器, 含自訂屬性 extras, 不含相機與燈光, 啟用 Draco)
-  - blender/world_markers.json (Three.js 座標：+X 向東, +Y 向上, +Z 向南, 北為 -Z)
+  - blender/world_markers.json (Three.js 座標：+X 向東, +Y 向上, +Z 向南, 北為 -Z；含 colliders 欄位)
+  - public/world_markers.json (供網頁端讀取之同步副本)
   - public/trees.json (供 Three.js InstancedMesh 重建細幹疏葉樹)
   - blender/previews/stage_X/ (輪廓核對圖與各視角預覽)
 """
@@ -45,6 +46,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 BLEND_OUT_PATH = PROJECT_ROOT / "blender" / "world.blend"
 GLB_OUT_PATH = PROJECT_ROOT / "public" / "world.glb"
 MARKERS_OUT_PATH = PROJECT_ROOT / "blender" / "world_markers.json"
+PUBLIC_MARKERS_OUT_PATH = PROJECT_ROOT / "public" / "world_markers.json"
 TREES_OUT_PATH = PROJECT_ROOT / "public" / "trees.json"
 PREVIEWS_ROOT = PROJECT_ROOT / "blender" / "previews"
 
@@ -165,7 +167,9 @@ OUTER_TREE_MAX_CROWN_R = 2.35  # <= 2.5m，嚴格不碰觸 R=124 內殼
 TIP_HOLO_RADIUS = 114.0
 TIP_HOLO_OFFSET_DEG = 6.0
 RING_STREET_LIGHTS = 16
-MAX_TREES = 140
+MAX_TREES = 136                # 中庭 36 + 環城雙排 100，預留凹口樹叢使全場景樹 <= 220、灌木 <= 150
+MAX_SCENE_TREES = 220
+MAX_SCENE_SHRUBS = 150
 TREE_SCALE_RANGE = (0.8, 1.3)
 
 # --- 貼圖與顏色設定（貼圖 <= 1024x1024，共 4 張 <= 5 張） ---
@@ -441,6 +445,7 @@ def roof_underside_height_np(x: np.ndarray | float, z: np.ndarray | float) -> np
 COLLECTIONS: dict[str, bpy.types.Collection] = {}
 MATERIALS: dict[str, bpy.types.Material] = {}
 COLLIDER_RECORDS: list[dict] = []
+COLLIDER_JSON_RECORDS: list[dict] = []
 BLDG_GROUP_BUCKETS: dict[str, list[bpy.types.Object]] = {}
 EM_WARM_PARTS: list[bpy.types.Object] = []
 EM_COOL_PARTS: list[bpy.types.Object] = []
@@ -461,6 +466,7 @@ def reset_scene_idempotent() -> None:
     COLLECTIONS.clear()
     MATERIALS.clear()
     COLLIDER_RECORDS.clear()
+    COLLIDER_JSON_RECORDS.clear()
     BLDG_GROUP_BUCKETS.clear()
     EM_WARM_PARTS.clear()
     EM_COOL_PARTS.clear()
@@ -798,6 +804,16 @@ def build_materials(textures: dict[str, bpy.types.Image], stage: str) -> None:
     bsdf.inputs["Base Color"].default_value = COLOR_GRASS
     bsdf.inputs["Roughness"].default_value = 0.68
 
+    for pv_nm, pv_col, pv_rough in (
+        ("mat_paving_ivory", (0.96, 0.97, 0.99, 1.0), 0.22),
+        ("mat_paving_ice", (0.84, 0.93, 0.99, 1.0), 0.18),
+        ("mat_paving_celadon", (0.85, 0.95, 0.91, 1.0), 0.26),
+        ("mat_paving_sand", (0.95, 0.93, 0.88, 1.0), 0.28),
+    ):
+        _, bsdf, _ = _make_bsdf(pv_nm)
+        bsdf.inputs["Base Color"].default_value = pv_col
+        bsdf.inputs["Roughness"].default_value = pv_rough
+
     _, bsdf, _ = _make_bsdf("mat_imac_screen")
     bsdf.inputs["Base Color"].default_value = (0.30, 0.37, 0.44, 1.0)
     bsdf.inputs["Roughness"].default_value = 0.10
@@ -880,34 +896,69 @@ def make_empty_t(
     return link_obj(emp, col_name)
 
 
-SHARED_COLLIDER_BOX_MESH: bpy.types.Mesh | None = None
-SHARED_COLLIDER_CYL_MESH: bpy.types.Mesh | None = None
+def _classify_collider_floor_and_zone(
+    name: str, tx: float, ty: float, tz: float, min_y: float, max_y: float
+) -> tuple[str, list[str], str]:
+    floors_list = [
+        f"L{idx}"
+        for idx, yf in enumerate(FLOOR_LEVELS)
+        if max_y > (yf + 0.05) and min_y < (yf + 3.20)
+    ]
+    if not floors_list:
+        nearest_idx = min(range(len(FLOOR_LEVELS)), key=lambda idx: abs(min_y - FLOOR_LEVELS[idx]))
+        floors_list = [f"L{nearest_idx}"]
+    floor_str = floors_list[0] if len(floors_list) == 1 else f"{floors_list[0]}-{floors_list[-1]}"
 
+    if name.startswith(("collider_hub_", "collider_arcade_")):
+        zone_str = "zone_hub"
+    elif name.startswith("collider_neck_"):
+        zone_str = f"zone_neck_{name.split('_')[2]}"
+    elif name.startswith("collider_lobe"):
+        zone_str = f"zone_lobe_{name[len('collider_lobe')]}"
+    elif name.startswith(("collider_desk_", "collider_rm_")):
+        did = int(name.split("_")[2])
+        zone_str = f"zone_lobe_{(did - 1) // 32 + 1}"
+    elif name.startswith("collider_lift_ct_"):
+        zone_str = f"zone_courtyard_{name.split('_')[-1]}"
+    elif name.startswith("collider_ct"):
+        n_ch = name[len("collider_ct")]
+        zone_str = "zone_dome" if ("_under_" in name or "_col_" in name) else f"zone_courtyard_{n_ch}"
+    elif name.startswith("collider_bridge_"):
+        parts = name.split("_")
+        k_b = int(parts[2])
+        n_ct = k_b if parts[3] == "a" else (k_b % LOBE_COUNT) + 1
+        zone_str = f"zone_courtyard_{n_ct}"
+    elif min_y >= 4.3:
+        n_near = min(
+            range(1, LOBE_COUNT + 1),
+            key=lambda n_i: math.hypot(tx - courtyard_center_xz(n_i)[0], tz - courtyard_center_xz(n_i)[1]),
+        )
+        zone_str = f"zone_courtyard_{n_near}"
+    elif float(sdf_flower_np(tx, tz)) <= 1.2:
+        if math.hypot(tx, tz) <= HUB_RADIUS + 1.2:
+            zone_str = "zone_hub"
+        else:
+            k_near = min(
+                range(1, LOBE_COUNT + 1),
+                key=lambda k_i: math.hypot(tx - lobe_center_xz(k_i)[0], tz - lobe_center_xz(k_i)[1]),
+            )
+            cx_n, cz_n, _ = lobe_center_xz(k_near)
+            if math.hypot(tx - cx_n, tz - cz_n) <= LOBE_WALL_RADIUS + 2.2:
+                zone_str = f"zone_lobe_{k_near}"
+            else:
+                l2 = LOBE_CENTER_DIST * LOBE_CENTER_DIST
 
-def _get_shared_collider_box() -> bpy.types.Mesh:
-    global SHARED_COLLIDER_BOX_MESH
-    if SHARED_COLLIDER_BOX_MESH is None or SHARED_COLLIDER_BOX_MESH.name not in bpy.data.meshes:
-        bm = bmesh.new()
-        bmesh.ops.create_cube(bm, size=1.0)
-        m = bpy.data.meshes.new("_mesh_collider_unit_box")
-        bm.to_mesh(m)
-        bm.free()
-        m.materials.append(MATERIALS["mat_white_matte"])
-        SHARED_COLLIDER_BOX_MESH = m
-    return SHARED_COLLIDER_BOX_MESH
+                def _neck_dist(k_i: int) -> float:
+                    cx_k, cz_k, _ = lobe_center_xz(k_i)
+                    t_proj = max(0.0, min(1.0, (tx * cx_k + tz * cz_k) / l2))
+                    return math.hypot(tx - t_proj * cx_k, tz - t_proj * cz_k)
 
+                k_nk = min(range(1, LOBE_COUNT + 1), key=_neck_dist)
+                zone_str = f"zone_neck_{k_nk}"
+    else:
+        zone_str = "zone_dome"
 
-def _get_shared_collider_cyl() -> bpy.types.Mesh:
-    global SHARED_COLLIDER_CYL_MESH
-    if SHARED_COLLIDER_CYL_MESH is None or SHARED_COLLIDER_CYL_MESH.name not in bpy.data.meshes:
-        bm = bmesh.new()
-        bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=0.5, radius2=0.5, depth=1.0)
-        m = bpy.data.meshes.new("_mesh_collider_unit_cyl")
-        bm.to_mesh(m)
-        bm.free()
-        m.materials.append(MATERIALS["mat_white_matte"])
-        SHARED_COLLIDER_CYL_MESH = m
-    return SHARED_COLLIDER_CYL_MESH
+    return floor_str, floors_list, zone_str
 
 
 def make_obb_collider(
@@ -922,17 +973,11 @@ def make_obb_collider(
     col_name: str = "Colliders",
     category: str = "wall",
     is_cylinder: bool = False,
-) -> bpy.types.Object:
-    """建立可旋轉隱藏碰撞方塊或圓柱（共用單位網格，匯出時隱藏渲染）"""
-    m = _get_shared_collider_cyl() if is_cylinder else _get_shared_collider_box()
-    obj = bpy.data.objects.new(name, m)
-    obj.location = t2b_pos(tx, ty, tz)
-    obj.rotation_euler = Euler((0.0, 0.0, -facing_phi_rad), "XYZ")
-    obj.scale = (float(sx), float(sz_fwd), float(sy))
-    obj.hide_render = True
-    obj.display_type = "WIRE"
-    link_obj(obj, col_name)
-
+) -> None:
+    """記錄碰撞體資料至 COLLIDER_RECORDS 與 COLLIDER_JSON_RECORDS（不產生 world.glb 網格節點）"""
+    _ = col_name
+    min_y = float(ty - sy * 0.5)
+    max_y = float(ty + sy * 0.5)
     COLLIDER_RECORDS.append({
         "name": name,
         "cx": float(tx),
@@ -940,12 +985,25 @@ def make_obb_collider(
         "hx": float(sx * 0.5),
         "hz": float(sz_fwd * 0.5),
         "phi": float(facing_phi_rad),
-        "min_y": float(ty - sy * 0.5),
-        "max_y": float(ty + sy * 0.5),
+        "min_y": min_y,
+        "max_y": max_y,
         "category": category,
         "is_cyl": bool(is_cylinder),
     })
-    return obj
+
+    floor_str, floors_list, zone_str = _classify_collider_floor_and_zone(name, tx, ty, tz, min_y, max_y)
+    half_ang = -0.5 * float(facing_phi_rad)
+    COLLIDER_JSON_RECORDS.append({
+        "name": name,
+        "shape": "cylinder" if is_cylinder else "box",
+        "center": [round(float(tx), 4), round(float(ty), 4), round(float(tz), 4)],
+        "size": [round(float(sx), 4), round(float(sy), 4), round(float(sz_fwd), 4)],
+        "quaternion": [0.0, round(math.sin(half_ang), 6), 0.0, round(math.cos(half_ang), 6)],
+        "floor": floor_str,
+        "floors": floors_list,
+        "zone": zone_str,
+        "category": category,
+    })
 
 
 BM_EM_WARM_ACCUM: bmesh.types.BMesh | None = None
@@ -3083,29 +3141,37 @@ def build_stage_b_lobes_and_192_desks(shared_meshes: dict) -> list[dict]:
 
 
 # ==============================================================================
-# 階段 C：3 款細幹疏葉半透明樹共用網格、6 座高一層戶外中庭（細柱薄板、12 座玻璃步橋、
-#        6 座透明電梯、6 條 ≤1:12 緩坡）、6 個凹口外側主題空地、環城步道與燈光標記
+# 階段 C：多種類細幹疏葉半透明樹與低矮灌木叢共用網格、環城步道豐富化共用網格、
+#        6 座高一層戶外中庭、緩坡下端連通鋪面、環城步道雙排樹與步道物件、燈光標記
 # ==============================================================================
+TREE_SPECIES_NAMES = (
+    "slender_canopy_sm",
+    "slender_canopy_mid",
+    "slender_canopy_tall",
+    "low_shrub_cluster",
+    "spreading_canopy_low",
+)
+
+
 def build_shared_tree_meshes() -> list[tuple[bpy.types.Mesh, float, float, int]]:
     """
-    建立 3 款未來感細幹疏葉樹共用網格 (linked duplicates)：
-      - 樹幹：淡奶白 mat_tree_trunk，半徑 0.13..0.20m，基準高 7.8 / 9.4 / 10.8m（乘 0.8~1.3 倍落於 6~14m）
-      - 分枝：2~4 層向外斜上細枝
-      - 樹冠：5~9 團扁平疏朗的半透明葉叢 (mat_leaf_translucent, alpha=0.42)，絕無實心圓球冠，能透視藍天！
-      - 每棵三角面約 250~330 <= 500！基準冠半徑 <= 1.75m（乘縮放後 <= 2.35m <= 2.5m）。
+    建立 5 款（4 種植物型態）細幹疏葉半透明植物共用網格 (linked duplicates)：
+      - v0..v2：高／中／矮細幹疏葉喬木（供高一層中庭與環城步道混植，保留原索引確保中庭完全不變）
+      - v3：low_shrub_cluster 低矮灌木叢（多支細分枝＋扁平半透明葉團，高約 1.1~1.6m）
+      - v4：spreading_canopy_low 舒展雙幹矮喬木（高約 4.8~6.6m，寬扁透光傘冠）
+      - 每棵三角面約 190~330 <= 500；基準冠半徑乘縮放後皆 <= 2.5m，絕無實心球冠。
     回傳 [(mesh, base_height, base_crown_radius, tri_count), ...]
     """
     specs = [
-        # (base_h, base_r, branch_tiers, leaf_clusters)
+        # v0..v2: (base_h, base_r, branch_tiers, leaf_clusters)
         (8.0,  0.14, ((0.52, 0.0, 0.95, 1.55), (0.68, 2.1, 1.05, 1.70), (0.82, 4.2, 0.85, 1.45)), 6),
         (9.6,  0.16, ((0.48, 0.5, 1.10, 1.85), (0.62, 2.6, 1.15, 1.95), (0.76, 4.7, 0.95, 1.65), (0.88, 1.4, 0.70, 1.30)), 8),
         (10.8, 0.18, ((0.50, 1.0, 1.15, 2.00), (0.65, 3.1, 1.20, 2.10), (0.80, 5.2, 0.95, 1.70)), 7),
     ]
-    out_variants = []
+    out_variants: list[tuple[bpy.types.Mesh, float, float, int]] = []
 
     for v_idx, (bh, br, tiers, n_clusters) in enumerate(specs):
         bm = bmesh.new()
-        # 主幹微曲向上漸細 (3 段圓錐)
         p0 = Vector((0.0, 0.0, 0.0))
         p1 = Vector((0.06, -0.04, bh * 0.36))
         p2 = Vector((-0.05, 0.06, bh * 0.70))
@@ -3116,7 +3182,6 @@ def build_shared_tree_meshes() -> list[tuple[bpy.types.Mesh, float, float, int]]
             bmesh.ops.create_cone(bm, cap_ends=True, segments=7, radius1=r_a, radius2=r_b, depth=seg.length * 1.03, matrix=m_s)
 
         branch_tips = [Vector((0.02, 0.02, bh * 0.98))]
-        # 每層 2 支斜上分枝
         for frac_h, base_ang, spread_r, rise_h in tiers:
             for sub_k in range(2):
                 ang = base_ang + sub_k * math.pi * 0.92
@@ -3132,7 +3197,6 @@ def build_shared_tree_meshes() -> list[tuple[bpy.types.Mesh, float, float, int]]
             f.material_index = 0
             f.smooth = True
 
-        # 疏朗扁平半透明葉叢 (5~9 團，扁平雲片狀，彼此留空透天)
         leaf_start = len(bm.faces)
         max_r_crown = 0.0
         for ci in range(n_clusters):
@@ -3143,7 +3207,7 @@ def build_shared_tree_meshes() -> list[tuple[bpy.types.Mesh, float, float, int]]
             off_z = tip.z + 0.12 * ((ci % 3) - 1)
             rx_l = 0.68 + 0.14 * (ci % 3)
             ry_l = 0.58 + 0.12 * ((ci + 1) % 3)
-            rz_l = 0.20 + 0.05 * (ci % 2)  # 扁平薄雲葉團（絕非圓球！）
+            rz_l = 0.20 + 0.05 * (ci % 2)
             max_r_crown = max(max_r_crown, math.hypot(off_x, off_y) + max(rx_l, ry_l))
             m_l = (
                 Matrix.Translation((off_x, off_y, off_z))
@@ -3165,8 +3229,112 @@ def build_shared_tree_meshes() -> list[tuple[bpy.types.Mesh, float, float, int]]
         m_tree.materials.append(MATERIALS["mat_tree_trunk"])
         m_tree.materials.append(MATERIALS["mat_leaf_translucent"])
         m_tree.calc_loop_triangles()
-        tris = len(m_tree.loop_triangles)
-        out_variants.append((m_tree, bh, max_r_crown, tris))
+        out_variants.append((m_tree, bh, max_r_crown, len(m_tree.loop_triangles)))
+
+    # --- v3: low_shrub_cluster 低矮灌木叢（多支向外微拱細枝 + 6 片輕薄半透明扁葉團，高約 1.40m） ---
+    bm_sh = bmesh.new()
+    bh_sh = 1.40
+    shrub_tips: list[Vector] = []
+    for si in range(5):
+        ang_s = si * (2.0 * math.pi / 5.0) + 0.25
+        s_a = Vector((math.cos(ang_s) * 0.05, math.sin(ang_s) * 0.05, 0.0))
+        s_m = Vector((math.cos(ang_s) * 0.20, math.sin(ang_s) * 0.20, bh_sh * 0.44))
+        s_b = Vector((math.cos(ang_s + 0.18) * 0.36, math.sin(ang_s + 0.18) * 0.36, bh_sh * (0.76 + 0.05 * (si % 3))))
+        for pa, pb, ra, rb in ((s_a, s_m, 0.042, 0.028), (s_m, s_b, 0.028, 0.016)):
+            seg = pb - pa
+            ms = Matrix.Translation((pa + pb) * 0.5) @ seg.normalized().to_track_quat("Z", "Y").to_matrix().to_4x4()
+            bmesh.ops.create_cone(bm_sh, cap_ends=True, segments=5, radius1=ra, radius2=rb, depth=seg.length * 1.04, matrix=ms)
+        shrub_tips.append(s_b)
+    shrub_tips.append(Vector((0.0, 0.0, bh_sh * 0.92)))
+
+    for f in bm_sh.faces:
+        f.material_index = 0
+        f.smooth = True
+
+    sh_leaf_start = len(bm_sh.faces)
+    sh_max_r = 0.0
+    for ci, tip in enumerate(shrub_tips):
+        ang_c = ci * 1.95
+        rx_l = 0.34 + 0.05 * (ci % 3)
+        ry_l = 0.29 + 0.04 * ((ci + 1) % 3)
+        rz_l = 0.12 + 0.03 * (ci % 2)
+        sh_max_r = max(sh_max_r, math.hypot(tip.x, tip.y) + max(rx_l, ry_l))
+        m_l = (
+            Matrix.Translation((tip.x, tip.y, tip.z))
+            @ Matrix.Rotation(0.10 * ((ci % 3) - 1), 4, "X")
+            @ Matrix.Rotation(ang_c, 4, "Z")
+            @ Matrix.Scale(rx_l, 4, (1, 0, 0))
+            @ Matrix.Scale(ry_l, 4, (0, 1, 0))
+            @ Matrix.Scale(rz_l, 4, (0, 0, 1))
+        )
+        bmesh.ops.create_icosphere(bm_sh, subdivisions=1, radius=1.0, matrix=m_l)
+
+    for f in list(bm_sh.faces)[sh_leaf_start:]:
+        f.material_index = 1
+        f.smooth = True
+
+    m_shrub = bpy.data.meshes.new("mesh_shared_tree_v3_shrub")
+    bm_sh.to_mesh(m_shrub)
+    bm_sh.free()
+    m_shrub.materials.append(MATERIALS["mat_tree_trunk"])
+    m_shrub.materials.append(MATERIALS["mat_leaf_translucent"])
+    m_shrub.calc_loop_triangles()
+    out_variants.append((m_shrub, bh_sh, sh_max_r, len(m_shrub.loop_triangles)))
+
+    # --- v4: spreading_canopy_low 舒展雙幹矮喬木（基準高 5.8m，寬扁疏朗傘冠） ---
+    bm_sp = bmesh.new()
+    bh_sp = 5.8
+    br_sp = 0.125
+    p_base = Vector((0.0, 0.0, 0.0))
+    p_fork = Vector((0.03, -0.02, bh_sp * 0.40))
+    seg0 = p_fork - p_base
+    m0 = Matrix.Translation((p_base + p_fork) * 0.5) @ seg0.normalized().to_track_quat("Z", "Y").to_matrix().to_4x4()
+    bmesh.ops.create_cone(bm_sp, cap_ends=True, segments=7, radius1=br_sp, radius2=br_sp * 0.78, depth=seg0.length * 1.03, matrix=m0)
+    sp_tips: list[Vector] = []
+    for fk_i, fk_ang in enumerate((0.35, 2.55, 4.65)):
+        p_mid = Vector((math.cos(fk_ang) * 0.52, math.sin(fk_ang) * 0.52, bh_sp * 0.72))
+        p_top = Vector((math.cos(fk_ang + 0.25) * 1.05, math.sin(fk_ang + 0.25) * 1.05, bh_sp * (0.92 + 0.04 * fk_i)))
+        for pa, pb, ra, rb in ((p_fork, p_mid, br_sp * 0.62, br_sp * 0.38), (p_mid, p_top, br_sp * 0.38, br_sp * 0.18)):
+            seg = pb - pa
+            ms = Matrix.Translation((pa + pb) * 0.5) @ seg.normalized().to_track_quat("Z", "Y").to_matrix().to_4x4()
+            bmesh.ops.create_cone(bm_sp, cap_ends=True, segments=5, radius1=ra, radius2=rb, depth=seg.length * 1.03, matrix=ms)
+        sp_tips.append(p_mid)
+        sp_tips.append(p_top)
+    sp_tips.append(Vector((0.0, 0.0, bh_sp * 0.98)))
+
+    for f in bm_sp.faces:
+        f.material_index = 0
+        f.smooth = True
+
+    sp_leaf_start = len(bm_sp.faces)
+    sp_max_r = 0.0
+    for ci, tip in enumerate(sp_tips):
+        ang_c = ci * 2.15
+        rx_l = 0.66 + 0.12 * (ci % 3)
+        ry_l = 0.56 + 0.10 * ((ci + 1) % 3)
+        rz_l = 0.17 + 0.04 * (ci % 2)
+        sp_max_r = max(sp_max_r, math.hypot(tip.x, tip.y) + max(rx_l, ry_l))
+        m_l = (
+            Matrix.Translation((tip.x * 0.90, tip.y * 0.90, tip.z))
+            @ Matrix.Rotation(0.11 * ((ci % 3) - 1), 4, "X")
+            @ Matrix.Rotation(ang_c, 4, "Z")
+            @ Matrix.Scale(rx_l, 4, (1, 0, 0))
+            @ Matrix.Scale(ry_l, 4, (0, 1, 0))
+            @ Matrix.Scale(rz_l, 4, (0, 0, 1))
+        )
+        bmesh.ops.create_icosphere(bm_sp, subdivisions=1, radius=1.0, matrix=m_l)
+
+    for f in list(bm_sp.faces)[sp_leaf_start:]:
+        f.material_index = 1
+        f.smooth = True
+
+    m_spread = bpy.data.meshes.new("mesh_shared_tree_v4_spread")
+    bm_sp.to_mesh(m_spread)
+    bm_sp.free()
+    m_spread.materials.append(MATERIALS["mat_tree_trunk"])
+    m_spread.materials.append(MATERIALS["mat_leaf_translucent"])
+    m_spread.calc_loop_triangles()
+    out_variants.append((m_spread, bh_sp, sp_max_r, len(m_spread.loop_triangles)))
 
     return out_variants
 
@@ -3181,7 +3349,7 @@ def _place_linked_tree(
     yaw_rad: float,
     tag: str = "outer",
 ) -> None:
-    """以共用網格 (linked duplicate) 放置一棵細幹疏葉樹至 nature 集合，並寫入 TREES_JSON_RECORDS 與樹幹碰撞體"""
+    """以共用網格 (linked duplicate) 放置一棵細幹疏葉樹或低矮灌木叢至 nature 集合，寫入 TREES_JSON_RECORDS"""
     if not ENABLE_NATURE or len(TREES_JSON_RECORDS) >= MAX_TREES:
         return
     v_idx = variant_idx % len(tree_variants)
@@ -3196,17 +3364,30 @@ def _place_linked_tree(
 
     actual_h = round(base_h * scale_f, 3)
     actual_crown_r = round(base_crown_r * scale_f, 3)
-    trunk_d = max(0.30, 0.34 * scale_f)
-    make_obb_collider(
-        f"collider_tree_{t_num:03d}",
-        tx, ty_ground + 1.25, tz,
-        trunk_d, 2.50, trunk_d,
-        col_name="nature", category="nature", is_cylinder=True,
-    )
+    species_name = TREE_SPECIES_NAMES[v_idx] if v_idx < len(TREE_SPECIES_NAMES) else f"variant_{v_idx}"
+
+    if v_idx == 3:
+        col_h = max(0.8, min(1.5, actual_h))
+        trunk_d = max(0.32, 0.44 * scale_f)
+        make_obb_collider(
+            f"collider_tree_{t_num:03d}",
+            tx, ty_ground + col_h * 0.5, tz,
+            trunk_d, col_h, trunk_d,
+            col_name="nature", category="nature", is_cylinder=True,
+        )
+    else:
+        trunk_d = max(0.30, 0.34 * scale_f)
+        make_obb_collider(
+            f"collider_tree_{t_num:03d}",
+            tx, ty_ground + 1.25, tz,
+            trunk_d, 2.50, trunk_d,
+            col_name="nature", category="nature", is_cylinder=True,
+        )
 
     TREES_JSON_RECORDS.append({
         "id": t_num,
         "variant": v_idx,
+        "species": species_name,
         "tag": tag,
         "position": [round(tx, 4), round(ty_ground, 4), round(tz, 4)],
         "height": actual_h,
@@ -3214,6 +3395,625 @@ def _place_linked_tree(
         "scale": round(scale_f, 4),
         "rotation_y_rad": round(yaw_rad, 4),
     })
+
+
+def _bmesh_add_capsule_plate(
+    bm: bmesh.types.BMesh,
+    half_len_x: float,
+    half_wid_y: float,
+    thickness_z: float,
+    center_xyz: tuple[float, float, float],
+    mat_idx: int,
+    end_segs: int = 8,
+) -> None:
+    """在局部 Blender 座標建立兩端半圓膠囊薄板（絕不使用死板直角方塊！）"""
+    cx, cy, cz = center_xyz
+    r_cap = min(half_len_x * 0.95, half_wid_y)
+    straight_hx = max(0.0, half_len_x - r_cap)
+    hz = thickness_z * 0.5
+    prof_xy: list[tuple[float, float]] = []
+    for i in range(end_segs + 1):
+        a = -math.pi * 0.5 + (math.pi * i) / float(end_segs)
+        prof_xy.append((cx + straight_hx + math.cos(a) * r_cap, cy + math.sin(a) * r_cap))
+    for i in range(end_segs + 1):
+        a = math.pi * 0.5 + (math.pi * i) / float(end_segs)
+        prof_xy.append((cx - straight_hx + math.cos(a) * r_cap, cy + math.sin(a) * r_cap))
+
+    top_v = [bm.verts.new((px, py, cz + hz)) for px, py in prof_xy]
+    bot_v = [bm.verts.new((px, py, cz - hz)) for px, py in prof_xy]
+    n_p = len(prof_xy)
+    f_top = bm.faces.new(top_v)
+    f_bot = bm.faces.new(list(reversed(bot_v)))
+    f_top.material_index = mat_idx
+    f_bot.material_index = mat_idx
+    for i in range(n_p):
+        ni = (i + 1) % n_p
+        fs = bm.faces.new((bot_v[i], bot_v[ni], top_v[ni], top_v[i]))
+        fs.material_index = mat_idx
+        fs.smooth = True
+
+
+def _bmesh_add_rod(
+    bm: bmesh.types.BMesh,
+    p0: tuple[float, float, float],
+    p1: tuple[float, float, float],
+    r0: float,
+    r1: float,
+    mat_idx: int,
+    segs: int = 8,
+) -> None:
+    va, vb = Vector(p0), Vector(p1)
+    seg = vb - va
+    if seg.length < 1e-5:
+        return
+    m = Matrix.Translation((va + vb) * 0.5) @ seg.normalized().to_track_quat("Z", "Y").to_matrix().to_4x4()
+    f_before = len(bm.faces)
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=segs, radius1=r0, radius2=r1, depth=seg.length, matrix=m)
+    for f in list(bm.faces)[f_before:]:
+        f.material_index = mat_idx
+        f.smooth = True
+
+
+def _finalize_shared_prop_mesh(name: str, bm: bmesh.types.BMesh, mat_names: list[str]) -> bpy.types.Mesh:
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    uv_lay = bm.loops.layers.uv.verify()
+    for f in bm.faces:
+        nrm = f.normal
+        ax, ay, az = abs(nrm.x), abs(nrm.y), abs(nrm.z)
+        for lp in f.loops:
+            co = lp.vert.co
+            if az >= ax and az >= ay:
+                lp[uv_lay].uv = (co.x * 0.5 + 0.5, co.y * 0.5 + 0.5)
+            elif ax >= ay:
+                lp[uv_lay].uv = (co.y * 0.5 + 0.5, co.z * 0.5 + 0.5)
+            else:
+                lp[uv_lay].uv = (co.x * 0.5 + 0.5, co.z * 0.5 + 0.5)
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    for mn in mat_names:
+        mesh.materials.append(MATERIALS[mn])
+    return mesh
+
+
+def build_shared_ring_prop_meshes() -> dict[str, tuple[bpy.types.Mesh, tuple[float, float, float]]]:
+    """
+    建立環城步道 7 大類輕薄流線物件共用網格（全部實例化，細金屬桿＋膠囊薄板＋半透明玻璃，零玻璃球、零厚重實心塊）：
+    Blender 局部座標：±X 為沿步道切向寬度，+Y 為面向步道中央方向，+Z 為垂直高度。
+    回傳 {key: (mesh, (size_x_m, size_y_height_m, size_z_depth_m))}
+    """
+    props: dict[str, tuple[bpy.types.Mesh, tuple[float, float, float]]] = {}
+
+    # 1. 長椅 ring_bench_N：膠囊圓端薄座板 + 半透明弧形薄玻璃靠背 + 4 支細斜金屬腳 (2.06 x 0.75 x 0.48m)
+    bm = bmesh.new()
+    _bmesh_add_capsule_plate(bm, 1.02, 0.21, 0.036, (0.0, 0.02, 0.43), mat_idx=0, end_segs=8)
+    _bmesh_add_capsule_plate(bm, 0.90, 0.11, 0.024, (0.0, -0.17, 0.64), mat_idx=1, end_segs=7)
+    # 將玻璃靠背微傾立起
+    for v in bm.verts:
+        if v.co.z > 0.50:
+            dz = v.co.z - 0.64
+            dy = v.co.y - (-0.17)
+            ang = math.radians(78.0)
+            v.co.y = -0.17 + dy * math.cos(ang) - dz * math.sin(ang)
+            v.co.z = 0.64 + dy * math.sin(ang) + dz * math.cos(ang)
+    for sx in (-0.68, 0.68):
+        _bmesh_add_rod(bm, (sx, 0.14, 0.0), (sx * 0.96, 0.10, 0.42), 0.020, 0.015, mat_idx=2, segs=7)
+        _bmesh_add_rod(bm, (sx, -0.15, 0.0), (sx * 0.96, -0.11, 0.42), 0.020, 0.015, mat_idx=2, segs=7)
+        _bmesh_add_rod(bm, (sx * 0.96, -0.11, 0.42), (sx * 0.94, -0.18, 0.66), 0.016, 0.012, mat_idx=2, segs=6)
+    _bmesh_add_rod(bm, (-0.66, 0.0, 0.39), (0.66, 0.0, 0.39), 0.015, 0.015, mat_idx=2, segs=6)
+    props["bench"] = (_finalize_shared_prop_mesh("mesh_shared_ring_bench", bm, ["mat_white_gloss", "mat_glass", "mat_metal"]), (2.06, 0.75, 0.48))
+
+    # 2. 矮花槽 ring_planter_N：橢圓膠囊半透明薄壁盆 (高 <= 0.8m) + 細金屬腳與上緣細環 (1.14 x 0.66 x 0.46m)
+    bm = bmesh.new()
+    segs_pl = 20
+    rx_o, ry_o = 0.56, 0.22
+    rx_i, ry_i = 0.525, 0.188
+    z_b, z_t = 0.08, 0.44
+    vo_b, vo_t, vi_t, vi_b = [], [], [], []
+    for i in range(segs_pl):
+        a = (2.0 * math.pi * i) / float(segs_pl)
+        ca, sa = math.cos(a), math.sin(a)
+        vo_b.append(bm.verts.new((ca * rx_o * 0.88, sa * ry_o * 0.88, z_b)))
+        vo_t.append(bm.verts.new((ca * rx_o, sa * ry_o, z_t)))
+        vi_t.append(bm.verts.new((ca * rx_i, sa * ry_i, z_t)))
+        vi_b.append(bm.verts.new((ca * rx_i * 0.88, sa * ry_i * 0.88, z_b + 0.04)))
+    f_bot_o = bm.faces.new(list(reversed(vo_b)))
+    f_bot_i = bm.faces.new(vi_b)
+    f_bot_o.material_index = 0
+    f_bot_i.material_index = 1
+    for i in range(segs_pl):
+        ni = (i + 1) % segs_pl
+        f1 = bm.faces.new((vo_b[i], vo_b[ni], vo_t[ni], vo_t[i]))
+        f2 = bm.faces.new((vo_t[i], vo_t[ni], vi_t[ni], vi_t[i]))
+        f3 = bm.faces.new((vi_t[i], vi_t[ni], vi_b[ni], vi_b[i]))
+        f1.material_index = 0
+        f2.material_index = 1
+        f3.material_index = 0
+        f1.smooth = True
+        f3.smooth = True
+    for sx in (-0.34, 0.34):
+        for sy in (-0.11, 0.11):
+            _bmesh_add_rod(bm, (sx, sy, 0.0), (sx, sy, z_b + 0.01), 0.016, 0.014, mat_idx=1, segs=6)
+    props["planter"] = (_finalize_shared_prop_mesh("mesh_shared_ring_planter", bm, ["mat_glass", "mat_metal"]), (1.14, 0.66, 0.46))
+
+    # 花槽內半透明葉叢（掛入 nature 集合，高 0.38~0.66m <= 0.8m）
+    bm_pf = bmesh.new()
+    for ci, (ox, oy, oz, rxl, ryl, rzl) in enumerate((
+        (-0.26, 0.02, 0.50, 0.22, 0.13, 0.08),
+        (0.02, -0.02, 0.56, 0.24, 0.14, 0.09),
+        (0.27, 0.03, 0.49, 0.21, 0.12, 0.08),
+        (-0.11, 0.04, 0.60, 0.17, 0.11, 0.06),
+        (0.14, -0.03, 0.59, 0.18, 0.11, 0.06),
+    )):
+        ml = (
+            Matrix.Translation((ox, oy, oz))
+            @ Matrix.Rotation(0.18 * ((ci % 3) - 1), 4, "Y")
+            @ Matrix.Scale(rxl, 4, (1, 0, 0))
+            @ Matrix.Scale(ryl, 4, (0, 1, 0))
+            @ Matrix.Scale(rzl, 4, (0, 0, 1))
+        )
+        bmesh.ops.create_icosphere(bm_pf, subdivisions=1, radius=1.0, matrix=ml)
+    for f in bm_pf.faces:
+        f.material_index = 0
+        f.smooth = True
+    props["planter_foliage"] = (_finalize_shared_prop_mesh("mesh_shared_ring_planter_foliage", bm_pf, ["mat_leaf_translucent"]), (0.96, 0.66, 0.30))
+
+    # 3a. 低矮地燈 ring_lamp_N (bollard 款，高 0.90m)：細金屬柱 + 半透明導光管 + 頂部懸浮發光細環
+    bm = bmesh.new()
+    _bmesh_add_rod(bm, (0.0, 0.0, 0.0), (0.0, 0.0, 0.025), 0.13, 0.11, mat_idx=0, segs=12)
+    _bmesh_add_rod(bm, (0.0, 0.0, 0.02), (0.0, 0.0, 0.54), 0.032, 0.026, mat_idx=0, segs=8)
+    _bmesh_add_rod(bm, (0.0, 0.0, 0.54), (0.0, 0.0, 0.86), 0.042, 0.042, mat_idx=1, segs=10)
+    _bmesh_add_rod(bm, (0.0, 0.0, 0.60), (0.0, 0.0, 0.82), 0.016, 0.016, mat_idx=2, segs=8)
+    _bmesh_add_rod(bm, (0.0, 0.0, 0.86), (0.0, 0.0, 0.89), 0.11, 0.07, mat_idx=0, segs=12)
+    props["lamp_bollard"] = (_finalize_shared_prop_mesh("mesh_shared_ring_lamp_bollard", bm, ["mat_metal", "mat_glass", "mat_em_warm"]), (0.26, 0.90, 0.26))
+
+    # 3b. 細桿路燈 ring_lamp_N (pole 款，高 3.85m)：沿用既有流線細弧桿＋懸臂發光圓環風格
+    bm = bmesh.new()
+    _bmesh_add_rod(bm, (0.0, 0.0, 0.0), (0.0, 0.0, 3.45), 0.058, 0.034, mat_idx=0, segs=8)
+    _bmesh_add_rod(bm, (0.0, 0.0, 3.42), (0.0, 0.42, 3.82), 0.032, 0.022, mat_idx=0, segs=6)
+    # 頂部薄圓環燈頭 (無球體！)
+    segs_lr = 14
+    for i in range(segs_lr):
+        a0 = (2.0 * math.pi * i) / float(segs_lr)
+        a1 = (2.0 * math.pi * (i + 1)) / float(segs_lr)
+        p_a = (math.cos(a0) * 0.22, 0.42 + math.sin(a0) * 0.22, 3.81)
+        p_b = (math.cos(a1) * 0.22, 0.42 + math.sin(a1) * 0.22, 3.81)
+        _bmesh_add_rod(bm, p_a, p_b, 0.018, 0.018, mat_idx=0, segs=5)
+        p_ea = (math.cos(a0) * 0.19, 0.42 + math.sin(a0) * 0.19, 3.79)
+        p_eb = (math.cos(a1) * 0.19, 0.42 + math.sin(a1) * 0.19, 3.79)
+        _bmesh_add_rod(bm, p_ea, p_eb, 0.014, 0.014, mat_idx=2, segs=4)
+    props["lamp_pole"] = (_finalize_shared_prop_mesh("mesh_shared_ring_lamp_pole", bm, ["mat_metal", "mat_glass", "mat_em_warm"]), (0.46, 3.85, 0.66))
+
+    # 4. 小型玻璃／金屬雕塑 ring_sculpture_N（高 <= 2m，三種造型輪流，絕無玻璃球！）
+    # 造型 v0：雙旋流線絲帶環 (高 1.84m)
+    bm = bmesh.new()
+    _bmesh_add_rod(bm, (0.0, 0.0, 0.0), (0.0, 0.0, 0.03), 0.22, 0.20, mat_idx=0, segs=16)
+    n_rib = 28
+    rib_pts = []
+    for i in range(n_rib + 1):
+        t = (2.0 * math.pi * i) / float(n_rib)
+        rx = 0.26 * math.sin(t)
+        ry = 0.11 * math.sin(2.0 * t)
+        rz = 0.96 + 0.82 * math.cos(t)
+        rib_pts.append((rx, ry, rz))
+    for i in range(n_rib):
+        _bmesh_add_rod(bm, rib_pts[i], rib_pts[i + 1], 0.018, 0.018, mat_idx=0, segs=6)
+    # 兩片纖薄半透明弧翼嵌於絲帶內
+    for s_fin in (-1.0, 1.0):
+        _bmesh_add_capsule_plate(bm, 0.09, 0.014, 0.92, (s_fin * 0.08, s_fin * 0.03, 0.98), mat_idx=1, end_segs=5)
+    props["sculpture_v0"] = (_finalize_shared_prop_mesh("mesh_shared_ring_sculpture_v0", bm, ["mat_metal", "mat_glass"]), (0.56, 1.84, 0.44))
+
+    # 造型 v1：雙翼微風薄玻璃帆 (高 1.88m)
+    bm = bmesh.new()
+    _bmesh_add_rod(bm, (0.0, 0.0, 0.0), (0.0, 0.0, 0.03), 0.22, 0.20, mat_idx=0, segs=16)
+    _bmesh_add_rod(bm, (-0.10, -0.03, 0.02), (-0.04, 0.04, 1.86), 0.020, 0.010, mat_idx=0, segs=7)
+    _bmesh_add_rod(bm, (0.11, 0.03, 0.02), (0.06, -0.03, 1.62), 0.018, 0.010, mat_idx=0, segs=7)
+    for ox, oy, oz, hx, hz_t, yaw_a in (
+        (-0.07, 0.01, 1.06, 0.15, 0.98, 0.22),
+        (0.09, -0.01, 0.92, 0.13, 0.84, -0.26),
+    ):
+        bm_tmp = bmesh.new()
+        _bmesh_add_capsule_plate(bm_tmp, hx, 0.013, hz_t, (0.0, 0.0, 0.0), mat_idx=1, end_segs=5)
+        bmesh.ops.rotate(bm_tmp, cent=(0, 0, 0), matrix=Matrix.Rotation(yaw_a, 3, "Z"), verts=bm_tmp.verts)
+        bmesh.ops.translate(bm_tmp, vec=(ox, oy, oz), verts=bm_tmp.verts)
+        for v in bm_tmp.verts:
+            v.co.y += 0.05 * math.sin((v.co.z - 0.4) * 2.2)
+        m_tmp = bpy.data.meshes.new("_tmp_sail")
+        bm_tmp.to_mesh(m_tmp)
+        bm_tmp.free()
+        bm.from_mesh(m_tmp)
+        bpy.data.meshes.remove(m_tmp)
+    props["sculpture_v1"] = (_finalize_shared_prop_mesh("mesh_shared_ring_sculpture_v1", bm, ["mat_metal", "mat_glass"]), (0.54, 1.88, 0.42))
+
+    # 造型 v2：交錯傾斜中空橢圓光環 (高 1.76m，純中空開放環，絕無圓球！)
+    bm = bmesh.new()
+    _bmesh_add_rod(bm, (0.0, 0.0, 0.0), (0.0, 0.0, 0.03), 0.21, 0.19, mat_idx=0, segs=16)
+    _bmesh_add_rod(bm, (0.0, 0.0, 0.02), (0.0, 0.0, 1.05), 0.018, 0.013, mat_idx=0, segs=7)
+    for rx_h, rz_h, cz_h, tilt_x, tilt_z, m_i in (
+        (0.28, 0.42, 1.24, 0.28, 0.22, 0),
+        (0.22, 0.34, 1.26, -0.34, -0.30, 1),
+        (0.15, 0.24, 1.28, 0.18, 0.65, 2),
+    ):
+        segs_h = 22
+        rot_m = Matrix.Rotation(tilt_z, 3, "Z") @ Matrix.Rotation(tilt_x, 3, "X")
+        h_pts = []
+        for i in range(segs_h + 1):
+            a = (2.0 * math.pi * i) / float(segs_h)
+            v_loc = rot_m @ Vector((math.cos(a) * rx_h, 0.0, math.sin(a) * rz_h))
+            h_pts.append((v_loc.x, v_loc.y, cz_h + v_loc.z))
+        for i in range(segs_h):
+            _bmesh_add_rod(bm, h_pts[i], h_pts[i + 1], 0.014 if m_i != 1 else 0.018, 0.014 if m_i != 1 else 0.018, mat_idx=m_i, segs=5)
+    props["sculpture_v2"] = (_finalize_shared_prop_mesh("mesh_shared_ring_sculpture_v2", bm, ["mat_metal", "mat_glass", "mat_em_cool"]), (0.58, 1.76, 0.46))
+
+    # 5. 資訊立牌 ring_sign_N：雙細金屬桿＋圓頂薄半透明玻璃板＋alba aero 標牌帶 (0.72 x 1.72 x 0.20m)
+    bm = bmesh.new()
+    _bmesh_add_capsule_plate(bm, 0.34, 0.09, 0.022, (0.0, 0.0, 0.012), mat_idx=0, end_segs=6)
+    for sx in (-0.27, 0.27):
+        _bmesh_add_rod(bm, (sx, 0.0, 0.02), (sx, 0.0, 1.66), 0.016, 0.014, mat_idx=0, segs=7)
+    _bmesh_add_capsule_plate(bm, 0.25, 0.013, 0.96, (0.0, 0.0, 1.16), mat_idx=1, end_segs=6)
+    _bmesh_add_capsule_plate(bm, 0.22, 0.016, 0.16, (0.0, 0.0, 1.46), mat_idx=2, end_segs=4)
+    _bmesh_add_rod(bm, (-0.23, 0.0, 0.67), (0.23, 0.0, 0.67), 0.010, 0.010, mat_idx=3, segs=6)
+    props["sign"] = (_finalize_shared_prop_mesh("mesh_shared_ring_sign", bm, ["mat_metal", "mat_glass", "mat_alba_sign", "mat_em_cool"]), (0.72, 1.72, 0.20))
+
+    # 6. 精靈小型充電座／休憩台 ring_rest_N（高 0.42m <= 0.5m）：細金屬莖＋半透明蓮葉圓盤＋冷光呼吸導環
+    bm = bmesh.new()
+    _bmesh_add_rod(bm, (0.0, 0.0, 0.0), (0.0, 0.0, 0.022), 0.15, 0.13, mat_idx=0, segs=14)
+    _bmesh_add_rod(bm, (0.0, 0.0, 0.02), (0.0, 0.0, 0.395), 0.022, 0.016, mat_idx=0, segs=8)
+    _bmesh_add_rod(bm, (0.0, 0.0, 0.395), (0.0, 0.0, 0.418), 0.23, 0.21, mat_idx=1, segs=18)
+    segs_rr = 16
+    for i in range(segs_rr):
+        a0 = (2.0 * math.pi * i) / float(segs_rr)
+        a1 = (2.0 * math.pi * (i + 1)) / float(segs_rr)
+        _bmesh_add_rod(
+            bm,
+            (math.cos(a0) * 0.145, math.sin(a0) * 0.145, 0.420),
+            (math.cos(a1) * 0.145, math.sin(a1) * 0.145, 0.420),
+            0.010, 0.010, mat_idx=2, segs=5,
+        )
+    props["rest"] = (_finalize_shared_prop_mesh("mesh_shared_ring_rest", bm, ["mat_metal", "mat_glass", "mat_em_cool"]), (0.46, 0.42, 0.46))
+
+    # 7. 薄玻璃欄杆段落 ring_rail_N（只放步道外緣 r=119.52m，每段弧長 4.60m <= 6m，高 0.98m，極薄透明面板＋細金屬扶手）
+    bm = bmesh.new()
+    r_arc = 119.52
+    half_arc = 2.30  # 總長 4.60m <= 6.0m
+    n_seg_r = 10
+    z_lo, z_hi = 0.10, 0.94
+    half_th = 0.014  # 玻璃厚 2.8cm
+    front_lo, front_hi, back_lo, back_hi = [], [], [], []
+    top_rail_pts = []
+    for i in range(n_seg_r + 1):
+        bx = -half_arc + (2.0 * half_arc * i) / float(n_seg_r)
+        by_curve = r_arc - math.sqrt(max(1.0, r_arc * r_arc - bx * bx))
+        front_lo.append(bm.verts.new((bx, by_curve + half_th, z_lo)))
+        front_hi.append(bm.verts.new((bx, by_curve + half_th, z_hi)))
+        back_lo.append(bm.verts.new((bx, by_curve - half_th, z_lo)))
+        back_hi.append(bm.verts.new((bx, by_curve - half_th, z_hi)))
+        top_rail_pts.append((bx, by_curve, 0.975))
+    for i in range(n_seg_r):
+        ff = bm.faces.new((front_lo[i], front_lo[i + 1], front_hi[i + 1], front_hi[i]))
+        fb = bm.faces.new((back_lo[i + 1], back_lo[i], back_hi[i], back_hi[i + 1]))
+        ft = bm.faces.new((front_hi[i], front_hi[i + 1], back_hi[i + 1], back_hi[i]))
+        fd = bm.faces.new((back_lo[i], back_lo[i + 1], front_lo[i + 1], front_lo[i]))
+        for fg in (ff, fb, ft, fd):
+            fg.material_index = 1
+            fg.smooth = True
+        _bmesh_add_rod(bm, top_rail_pts[i], top_rail_pts[i + 1], 0.018, 0.018, mat_idx=0, segs=6)
+    for fg_end in (
+        bm.faces.new((back_lo[0], front_lo[0], front_hi[0], back_hi[0])),
+        bm.faces.new((front_lo[-1], back_lo[-1], back_hi[-1], front_hi[-1])),
+    ):
+        fg_end.material_index = 1
+    for px_p in (-half_arc + 0.08, 0.0, half_arc - 0.08):
+        py_p = r_arc - math.sqrt(max(1.0, r_arc * r_arc - px_p * px_p))
+        _bmesh_add_rod(bm, (px_p, py_p, 0.0), (px_p, py_p, 0.975), 0.018, 0.015, mat_idx=0, segs=7)
+    props["rail"] = (_finalize_shared_prop_mesh("mesh_shared_ring_rail", bm, ["mat_metal", "mat_glass"]), (4.60, 0.99, 0.08))
+
+    return props
+
+
+def _bmesh_add_ribbon_path_t(
+    bm: bmesh.types.BMesh,
+    pts_xz: list[tuple[float, float]],
+    half_w: float,
+    y_top: float,
+    thick: float,
+    mat_idx: int,
+    trim_mat_idx: int | None = None,
+    trim_w: float = 0.075,
+) -> None:
+    """沿 Three.js (x, z) 折線建立薄鋪面步道（厚度 <= 0.03m）與兩側細鑲邊線"""
+    if len(pts_xz) < 2:
+        return
+    uv_lay = bm.loops.layers.uv.verify()
+    n_p = len(pts_xz)
+    normals_lr: list[tuple[float, float]] = []
+    arc_s: list[float] = [0.0]
+    for i in range(n_p):
+        if i > 0:
+            arc_s.append(arc_s[-1] + math.hypot(pts_xz[i][0] - pts_xz[i - 1][0], pts_xz[i][1] - pts_xz[i - 1][1]))
+        p_prev = pts_xz[max(0, i - 1)]
+        p_next = pts_xz[min(n_p - 1, i + 1)]
+        dx, dz = p_next[0] - p_prev[0], p_next[1] - p_prev[1]
+        dl = max(1e-6, math.hypot(dx, dz))
+        normals_lr.append((-dz / dl, dx / dl))
+
+    y_bot = max(0.001, y_top - thick)
+    rows_top_l, rows_top_r, rows_bot_l, rows_bot_r = [], [], [], []
+    for (px, pz), (nx, nz) in zip(pts_xz, normals_lr):
+        xl, zl = px - nx * half_w, pz - nz * half_w
+        xr, zr = px + nx * half_w, pz + nz * half_w
+        rows_top_l.append(bm.verts.new(t2b_vec((xl, y_top, zl))))
+        rows_top_r.append(bm.verts.new(t2b_vec((xr, y_top, zr))))
+        rows_bot_l.append(bm.verts.new(t2b_vec((xl, y_bot, zl))))
+        rows_bot_r.append(bm.verts.new(t2b_vec((xr, y_bot, zr))))
+
+    for i in range(n_p - 1):
+        u0, u1 = arc_s[i] * 0.25, arc_s[i + 1] * 0.25
+        ft = bm.faces.new((rows_top_l[i], rows_top_r[i], rows_top_r[i + 1], rows_top_l[i + 1]))
+        ft.material_index = mat_idx
+        for lp, uv_c in zip(ft.loops, ((u0, 0.0), (u0, 1.0), (u1, 1.0), (u1, 0.0))):
+            lp[uv_lay].uv = uv_c
+        for q in (
+            (rows_bot_l[i], rows_bot_l[i + 1], rows_top_l[i + 1], rows_top_l[i]),
+            (rows_bot_r[i + 1], rows_bot_r[i], rows_top_r[i], rows_top_r[i + 1]),
+        ):
+            fs = bm.faces.new(q)
+            fs.material_index = mat_idx
+
+    if trim_mat_idx is not None:
+        yt_hi = y_top + 0.002
+        for s_sgn in (-1.0, 1.0):
+            tl_in, tl_out = [], []
+            off_in = half_w - trim_w
+            off_out = half_w
+            for (px, pz), (nx, nz) in zip(pts_xz, normals_lr):
+                xi, zi = px + s_sgn * nx * off_in, pz + s_sgn * nz * off_in
+                xo, zo = px + s_sgn * nx * off_out, pz + s_sgn * nz * off_out
+                tl_in.append(bm.verts.new(t2b_vec((xi, yt_hi, zi))))
+                tl_out.append(bm.verts.new(t2b_vec((xo, yt_hi, zo))))
+            for i in range(n_p - 1):
+                if s_sgn > 0:
+                    ftr = bm.faces.new((tl_in[i], tl_out[i], tl_out[i + 1], tl_in[i + 1]))
+                else:
+                    ftr = bm.faces.new((tl_out[i], tl_in[i], tl_in[i + 1], tl_out[i + 1]))
+                ftr.material_index = trim_mat_idx
+
+
+def build_shared_court_garden_meshes() -> dict[str, tuple[bpy.types.Mesh, tuple[float, float, float]]]:
+    """
+    建立凹口花園地面填充共用網格（6 凹口 60° 旋轉對稱實例化，薄鋪面 <=0.03m、細鑲邊步道、不規則弧形花圃＋開放式細發光線 <=0.08m、薄板半透明藤架 <=3.0m）：
+    回傳 {key: (mesh, (size_x, size_y, size_z))}
+    """
+    out: dict[str, tuple[bpy.types.Mesh, tuple[float, float, float]]] = {}
+
+    # 基準凹口 1 (n_phi = 0°, 北向 -Z) 之禁區檢查（供鋪面網格自動退讓）
+    ct1_x, ct1_z, _ = courtyard_center_xz(1)
+    lf1_x, lf1_z = polar_cw_xz(COURTYARD_LIFT_R, math.radians(COURTYARD_LIFT_DEG_OFFSET))
+    br_forbid_1: list[tuple[float, float]] = []
+    for k_chk, is_a_chk in ((6, True), (1, False)):
+        (dx_b, dz_b), (ex_b, ez_b), _ = _courtyard_bridge_endpoints(k_chk, is_a_chk)
+        br_forbid_1.extend([(dx_b, dz_b), (ex_b, ez_b)])
+    holo_forbid_1 = [
+        polar_cw_xz(TIP_HOLO_RADIUS, math.radians(deg_h))
+        for deg_h in (-36.0, -24.0, 24.0, 36.0)
+    ]
+
+    def _paving_pt_ok(tx: float, tz: float) -> bool:
+        rr = math.hypot(tx, tz)
+        if rr > 115.35 or rr < 47.4:
+            return False
+        if math.hypot(tx - ct1_x, tz - ct1_z) < 14.95:
+            return False
+        if math.hypot(tx - lf1_x, tz - lf1_z) < 4.10:
+            return False
+        if any(math.hypot(tx - bx, tz - bz) < 3.10 for bx, bz in br_forbid_1):
+            return False
+        if any(math.hypot(tx - hx, tz - hz) < 1.60 for hx, hz in holo_forbid_1):
+            return False
+        if float(sdf_wall_np(tx, tz)) < 1.55 or float(sdf_flower_np(tx, tz)) < 1.55:
+            return False
+        return True
+
+    # 1. 凹口多色薄鋪面分區 mesh_shared_court_paving（4 種淡色，厚 0.016~0.020m <= 0.03m，弧形帶寬 1.8~3.4m + 圓形區塊）
+    bm_pv = bmesh.new()
+    arc_bands = (
+        # (r_in, r_out, deg_min, deg_max, segs_a, y_top, mat_idx)
+        (94.8,  97.2, -13.5, 13.5, 18, 0.014, 0),
+        (97.5, 100.7, -16.5, 16.5, 22, 0.015, 1),
+        (101.1, 103.9, -18.5, 18.5, 24, 0.014, 2),
+        (104.3, 107.7, -20.5, 20.5, 26, 0.016, 3),
+        (108.1, 111.3, -19.0, 19.0, 24, 0.015, 1),
+        (111.7, 114.3, -17.0, 17.0, 22, 0.014, 0),
+        # 內側花園弧形帶（平台與大廳玻璃外牆之間）
+        (49.2,  51.4, -10.5, 11.5, 16, 0.014, 1),
+        (51.8,  54.8, -11.5, 12.5, 16, 0.015, 0),
+        (55.2,  58.0,  -8.5, 12.5, 14, 0.014, 2),
+        (58.4,  61.2,  -5.5, 12.5, 12, 0.015, 3),
+    )
+    th_pv = 0.013
+    for r_a, r_b, d_lo, d_hi, n_sa, yt_p, m_idx in arc_bands:
+        yb_p = max(0.001, yt_p - th_pv)
+        for ia in range(n_sa):
+            ph0 = math.radians(d_lo + (d_hi - d_lo) * (ia / float(n_sa)))
+            ph1 = math.radians(d_lo + (d_hi - d_lo) * ((ia + 1) / float(n_sa)))
+            p00 = polar_cw_xz(r_a, ph0)
+            p10 = polar_cw_xz(r_b, ph0)
+            p11 = polar_cw_xz(r_b, ph1)
+            p01 = polar_cw_xz(r_a, ph1)
+            if not (_paving_pt_ok(*p00) and _paving_pt_ok(*p10) and _paving_pt_ok(*p11) and _paving_pt_ok(*p01)):
+                continue
+            vt = [bm_pv.verts.new(t2b_vec((p[0], yt_p, p[1]))) for p in (p00, p10, p11, p01)]
+            vb = [bm_pv.verts.new(t2b_vec((p[0], yb_p, p[1]))) for p in (p00, p10, p11, p01)]
+            ft = bm_pv.faces.new(vt)
+            ft.material_index = m_idx
+            for s_i in range(4):
+                ns_i = (s_i + 1) % 4
+                fs = bm_pv.faces.new((vb[s_i], vb[ns_i], vt[ns_i], vt[s_i]))
+                fs.material_index = m_idx
+
+    # 圓形鋪面區塊（半徑 1.8~2.6m，厚 0.020m <= 0.03m）
+    for r_pol, deg_pol, rad_disc, m_idx in (
+        (102.8, -6.6, 2.35, 0),
+        (102.8,  6.6, 2.35, 3),
+        (108.4, 13.0, 2.55, 0),
+        (108.4, -13.0, 2.20, 2),
+        (55.6,   5.2, 2.15, 1),
+    ):
+        dcx, dcz = polar_cw_xz(r_pol, math.radians(deg_pol))
+        if not _paving_pt_ok(dcx, dcz):
+            continue
+        segs_d = 18
+        yt_d, yb_d = 0.020, 0.002
+        v_ct = bm_pv.verts.new(t2b_vec((dcx, yt_d, dcz)))
+        ring_t, ring_b = [], []
+        valid_disc = True
+        for i in range(segs_d):
+            a = (2.0 * math.pi * i) / float(segs_d)
+            px_d, pz_d = dcx + math.cos(a) * rad_disc, dcz + math.sin(a) * rad_disc
+            if not _paving_pt_ok(px_d, pz_d):
+                valid_disc = False
+            ring_t.append(bm_pv.verts.new(t2b_vec((px_d, yt_d, pz_d))))
+            ring_b.append(bm_pv.verts.new(t2b_vec((px_d, yb_d, pz_d))))
+        if not valid_disc:
+            for v_rm in [v_ct] + ring_t + ring_b:
+                bm_pv.verts.remove(v_rm)
+            continue
+        for i in range(segs_d):
+            ni = (i + 1) % segs_d
+            fd = bm_pv.faces.new((v_ct, ring_t[ni], ring_t[i]))
+            fd.material_index = m_idx
+            fs = bm_pv.faces.new((ring_b[i], ring_b[ni], ring_t[ni], ring_t[i]))
+            fs.material_index = m_idx
+
+    out["paving"] = (
+        _finalize_shared_prop_mesh(
+            "mesh_shared_court_paving",
+            bm_pv,
+            ["mat_paving_ivory", "mat_paving_ice", "mat_paving_celadon", "mat_paving_sand"],
+        ),
+        (42.0, 0.022, 66.0),
+    )
+
+    # 2. 放射狀主步道 mesh_shared_court_path_radial（寬 3.0m 連通中庭外緣至環城步道內緣 + 東側繞庭步道連至內側花園，厚 0.024m <= 0.03m）
+    bm_pr = bmesh.new()
+    radial_pts = [(0.0, -r_v) for r_v in np.linspace(93.1, 115.6, 12).tolist()]
+    _bmesh_add_ribbon_path_t(bm_pr, radial_pts, half_w=1.50, y_top=0.024, thick=0.022, mat_idx=0, trim_mat_idx=1, trim_w=0.08)
+    # 沿中庭東側 (+X，遠離西側 -9° 之 lift_ct) 弧形步道連通至平台與大廳間之內側花園
+    apron_pts: list[tuple[float, float]] = []
+    for deg_ap in np.linspace(8.0, 172.0, 15).tolist():
+        ph_ap = math.radians(deg_ap)
+        apron_pts.append((ct1_x + 15.85 * math.sin(ph_ap), ct1_z - 15.85 * math.cos(ph_ap)))
+    apron_pts.extend([(1.6, -61.0), (1.2, -56.0), (0.6, -50.6)])
+    _bmesh_add_ribbon_path_t(bm_pr, apron_pts, half_w=1.10, y_top=0.022, thick=0.020, mat_idx=0, trim_mat_idx=1, trim_w=0.065)
+    out["path_radial"] = (
+        _finalize_shared_prop_mesh("mesh_shared_court_path_radial", bm_pr, ["mat_promenade_inlay", "mat_ring_metal"]),
+        (18.5, 0.026, 65.0),
+    )
+
+    # 3. 連通花形建築玻璃外牆門前之短步道 mesh_shared_court_path_door（由放射步道分岔通往兩側屋門 exit_k，厚 0.022m <= 0.03m）
+    bm_pd = bmesh.new()
+    for s_lr in (-1.0, 1.0):
+        branch_pts = [
+            polar_cw_xz(104.2, math.radians(s_lr * 1.1)),
+            polar_cw_xz(105.6, math.radians(s_lr * 6.0)),
+            polar_cw_xz(107.8, math.radians(s_lr * 12.5)),
+            polar_cw_xz(109.8, math.radians(s_lr * 19.0)),
+            polar_cw_xz(110.7, math.radians(s_lr * 24.5)),
+            polar_cw_xz(110.25, math.radians(s_lr * 30.0)),
+        ]
+        _bmesh_add_ribbon_path_t(bm_pd, branch_pts, half_w=1.10, y_top=0.022, thick=0.020, mat_idx=0, trim_mat_idx=1, trim_w=0.065)
+    # 屋尖門前 (+30°) 短銜接道直通環城步道內緣 (r=109.4..115.6)，避免重疊只由單側繪製即涵蓋全部 6 扇戶外門！
+    door_spur_pts = [polar_cw_xz(r_s, math.radians(30.0)) for r_s in (109.4, 111.5, 113.5, 115.6)]
+    _bmesh_add_ribbon_path_t(bm_pd, door_spur_pts, half_w=1.30, y_top=0.023, thick=0.021, mat_idx=0, trim_mat_idx=1, trim_w=0.07)
+    out["path_door"] = (
+        _finalize_shared_prop_mesh("mesh_shared_court_path_door", bm_pd, ["mat_promenade_inlay", "mat_ring_metal"]),
+        (112.0, 0.025, 26.0),
+    )
+
+    # 4. 不規則有機曲線花圃邊界 + 開放式細發光線 (寬 0.055m <= 0.08m，絕不封閉、絕無直線矩形！)
+    bed_specs = (
+        # (name_key, rx, ry, k2, k3, glow_start, glow_end, glow_mat)
+        ("bed_v0", 2.55, 1.08, 0.16, 0.11, 2, 20, "mat_em_cool"),
+        ("bed_v1", 2.05, 0.92, -0.15, 0.13, 4, 21, "mat_em_warm"),
+        ("bed_v2", 1.65, 0.80, 0.12, -0.14, 1, 18, "mat_em_cool"),
+    )
+    for b_key, rx_b, ry_b, k2, k3, g_i0, g_i1, g_mat in bed_specs:
+        bm_b = bmesh.new()
+        n_b = 28
+        curb_w = 0.085
+        curb_h = 0.080
+        pts_in, pts_out, pts_glow_in, pts_glow_out = [], [], [], []
+        for i in range(n_b):
+            th = (2.0 * math.pi * i) / float(n_b)
+            mod = 1.0 + k2 * math.cos(2.0 * th + 0.4) + k3 * math.sin(3.0 * th)
+            # 腰果微彎曲偏折，徹底消除對稱幾何感
+            bend_y = 0.22 * math.cos(th) * rx_b * 0.35
+            ox = math.cos(th) * rx_b * mod
+            oy = math.sin(th) * ry_b * mod + bend_y
+            rad_len = max(1e-4, math.hypot(ox, oy))
+            ux_r, uy_r = ox / rad_len, oy / rad_len
+            pts_in.append((ox - ux_r * curb_w, oy - uy_r * curb_w))
+            pts_out.append((ox, oy))
+            pts_glow_in.append((ox + ux_r * 0.010, oy + uy_r * 0.010))
+            pts_glow_out.append((ox + ux_r * 0.065, oy + uy_r * 0.065))  # 寬 0.055m <= 0.08m！
+
+        v_soil_c = bm_b.verts.new((0.0, 0.12 * rx_b * 0.35, 0.028))
+        v_soil_ring = [bm_b.verts.new((px, py, 0.026)) for px, py in pts_in]
+        for i in range(n_b):
+            ni = (i + 1) % n_b
+            fg = bm_b.faces.new((v_soil_c, v_soil_ring[i], v_soil_ring[ni]))
+            fg.material_index = 1
+
+        vi_lo = [bm_b.verts.new((px, py, 0.0)) for px, py in pts_in]
+        vi_hi = [bm_b.verts.new((px, py, curb_h)) for px, py in pts_in]
+        vo_lo = [bm_b.verts.new((px, py, 0.0)) for px, py in pts_out]
+        vo_hi = [bm_b.verts.new((px, py, curb_h)) for px, py in pts_out]
+        for i in range(n_b):
+            ni = (i + 1) % n_b
+            for q in (
+                (vo_lo[i], vo_lo[ni], vo_hi[ni], vo_hi[i]),
+                (vi_hi[i], vi_hi[ni], vo_hi[ni], vo_hi[i]),
+                (vi_lo[ni], vi_lo[i], vi_hi[i], vi_hi[ni]),
+            ):
+                fc = bm_b.faces.new(q)
+                fc.material_index = 0
+                fc.smooth = True
+
+        # 開放式細發光線（僅取 g_i0..g_i1 段，約佔周長 62%，兩端留白不封閉！）
+        vg_in = [bm_b.verts.new((pts_glow_in[i][0], pts_glow_in[i][1], 0.024)) for i in range(g_i0, g_i1 + 1)]
+        vg_out = [bm_b.verts.new((pts_glow_out[i][0], pts_glow_out[i][1], 0.024)) for i in range(g_i0, g_i1 + 1)]
+        for k_g in range(len(vg_in) - 1):
+            fe = bm_b.faces.new((vg_in[k_g], vg_out[k_g], vg_out[k_g + 1], vg_in[k_g + 1]))
+            fe.material_index = 2
+
+        out[b_key] = (
+            _finalize_shared_prop_mesh(f"mesh_shared_court_{b_key}", bm_b, ["mat_paving_ivory", "mat_grass", g_mat]),
+            (round(rx_b * 2.3, 2), 0.085, round(ry_b * 2.4, 2)),
+        )
+
+    # 5. 薄板半透明涼亭／藤架 court_pergola_N（細柱＋膠囊薄框＋半透明玻璃薄頂＋細格柵，高 <= 3.0m）
+    for p_key, hx_p, hy_p, h_top in (
+        ("pergola_v0", 1.68, 1.18, 2.68),
+        ("pergola_v1", 1.32, 0.96, 2.42),
+    ):
+        bm_pg = bmesh.new()
+        # 4 支微傾纖細金屬柱
+        for sx in (-hx_p * 0.78, hx_p * 0.78):
+            for sy in (-hy_p * 0.74, hy_p * 0.74):
+                _bmesh_add_rod(bm_pg, (sx, sy, 0.0), (sx * 0.96, sy * 0.96, h_top - 0.04), 0.032, 0.024, mat_idx=0, segs=8)
+        # 膠囊薄頂外框 + 半透明玻璃薄頂板 (厚 0.024m)
+        _bmesh_add_capsule_plate(bm_pg, hx_p, hy_p, 0.042, (0.0, 0.0, h_top - 0.02), mat_idx=1, end_segs=10)
+        _bmesh_add_capsule_plate(bm_pg, hx_p * 0.90, hy_p * 0.86, 0.022, (0.0, 0.0, h_top + 0.012), mat_idx=2, end_segs=10)
+        # 5 根纖細橫向藤架遮陽細條
+        for li in range(-2, 3):
+            ly_s = li * (hy_p * 0.30)
+            _bmesh_add_rod(bm_pg, (-hx_p * 0.84, ly_s, h_top + 0.032), (hx_p * 0.84, ly_s, h_top + 0.032), 0.015, 0.015, mat_idx=0, segs=6)
+        out[p_key] = (
+            _finalize_shared_prop_mesh(f"mesh_shared_court_{p_key}", bm_pg, ["mat_metal", "mat_white_gloss", "mat_glass"]),
+            (round(hx_p * 2.0, 2), round(h_top + 0.05, 2), round(hy_p * 2.0, 2)),
+        )
+
+    return out
 
 
 def _append_aero_street_lamp_bmesh(
@@ -3344,9 +4144,7 @@ def build_stage_c_outdoor_world() -> dict:
             bf_obj.hide_render = True
             FLOOR_BUCKETS["L1"].append(bf_obj)
 
-    # --- 3. 6 座高一層戶外中庭 (r=79, R=14, y=+4.5) + 透明電梯 lift_ct_1..6 + 緩坡 ramp_1..6 ---
-    ramp_metrics_list: list[dict] = []
-
+    # --- 3. 6 座高一層戶外中庭 (r=79, R=14, y=+4.5) + 透明電梯 lift_ct_1..6（已移除 6 條緩坡與其標記／碰撞體） ---
     for n_i in range(1, LOBE_COUNT + 1):
         px, pz, n_phi = courtyard_center_xz(n_i)
 
@@ -3416,101 +4214,10 @@ def build_stage_c_outdoor_world() -> dict:
         make_obb_collider(f"collider_lift_ct_{n_i}", lx_lf, 3.8, lz_lf, ELEVATOR_RADIUS * 2.0, 7.6, ELEVATOR_RADIUS * 2.0, category="arch", is_cylinder=True)
         ang_lift_on_ct = math.degrees(math.atan2(lx_lf - px, -(lz_lf - pz))) % 360.0
 
-        # (e) 緩坡 (寬 3m, 離平台邊緣 1.5m -> r_center=17.0m, 由局部 22° 逆時針繞 266° (~0.74 圈) 至 116°)
-        r_rmp_in = COURTYARD_RADIUS + RAMP_GAP_FROM_PLAT        # 15.5m
-        r_rmp_mid = r_rmp_in + RAMP_WIDTH * 0.5                 # 17.0m
-        r_rmp_out = r_rmp_in + RAMP_WIDTH                       # 18.5m
-        rmp_len = r_rmp_mid * math.radians(RAMP_ARC_DEG)        # 78.9238m >= 54.0m
-        rmp_grade = COURTYARD_Y / rmp_len                       # 0.05702 (~ 1 : 17.54 <= 1 : 12)
-        rmp_segs = 54
-        ang_top_local = (RAMP_START_DEG - RAMP_ARC_DEG) % 360.0  # 116.0°
-
-        bot_ph_w = n_phi + math.radians(RAMP_START_DEG)
-        top_ph_w = n_phi + math.radians(ang_top_local)
-        bx_bot, bz_bot = px + r_rmp_mid * math.sin(bot_ph_w), pz - r_rmp_mid * math.cos(bot_ph_w)
-        tx_top, tz_top = px + (COURTYARD_RADIUS - 0.3) * math.sin(top_ph_w), pz - (COURTYARD_RADIUS - 0.3) * math.cos(top_ph_w)
-
-        rmp_ex = {"width": RAMP_WIDTH, "grade": round(rmp_grade, 5), "length": round(rmp_len, 3)}
-        make_empty_t(f"ramp_{n_i}_bot", bx_bot, 0.0, bz_bot, extras=rmp_ex)
-        make_empty_t(f"ramp_{n_i}_top", tx_top, COURTYARD_Y, tz_top, extras=rmp_ex)
-
-        rmp_rows = []
-        gl_in_rows, gl_out_rows = [], []
-        min_wall_dist = 999.0
-        for rsi in range(rmp_segs + 1):
-            t_r = rsi / float(rmp_segs)
-            loc_d = RAMP_START_DEG - RAMP_ARC_DEG * t_r
-            ph_r = n_phi + math.radians(loc_d)
-            yr = COURTYARD_Y * t_r
-            yr_lo = max(0.0, yr - 0.14)
-            xi_r, zi_r = px + r_rmp_in * math.sin(ph_r), pz - r_rmp_in * math.cos(ph_r)
-            xo_r, zo_r = px + r_rmp_out * math.sin(ph_r), pz - r_rmp_out * math.cos(ph_r)
-            # 量測外緣到實體玻璃外牆 (sdf_wall_np = 0) 的真實最小距離
-            min_wall_dist = min(min_wall_dist, float(sdf_wall_np(xo_r, zo_r)))
-
-            rmp_rows.append((
-                bm_matte.verts.new(t2b_vec((xi_r, yr_lo, zi_r))),
-                bm_matte.verts.new(t2b_vec((xo_r, yr_lo, zo_r))),
-                bm_matte.verts.new(t2b_vec((xo_r, yr, zo_r))),
-                bm_matte.verts.new(t2b_vec((xi_r, yr, zi_r))),
-            ))
-            gl_in_rows.append((
-                bm_glass.verts.new(t2b_vec((xi_r, yr, zi_r))),
-                bm_glass.verts.new(t2b_vec((xi_r, yr + 0.98, zi_r))),
-            ))
-            gl_out_rows.append((
-                bm_glass.verts.new(t2b_vec((xo_r, yr, zo_r))),
-                bm_glass.verts.new(t2b_vec((xo_r, yr + 0.98, zo_r))),
-            ))
-            # 每 6 段一根細支撐圓柱 (y > 0.45m 處)
-            if rsi > 3 and rsi % 6 == 0:
-                xm_r, zm_r = 0.5 * (xi_r + xo_r), 0.5 * (zi_r + zo_r)
-                bmesh.ops.create_cone(bm_metal, cap_ends=True, segments=8, radius1=0.09, radius2=0.08, depth=yr_lo, matrix=Matrix.Translation(t2b_vec((xm_r, yr_lo * 0.5, zm_r))))
-                make_obb_collider(f"collider_ramp_{n_i}_post_{rsi:02d}", xm_r, yr_lo * 0.5, zm_r, 0.22, yr_lo, 0.22, category="arch", is_cylinder=True)
-
-        for rsi in range(rmp_segs):
-            a, b = rmp_rows[rsi], rmp_rows[rsi + 1]
-            for q in ((a[3], a[2], b[2], b[3]), (a[0], b[0], b[1], a[1]), (a[1], a[2], b[2], b[1]), (a[0], a[3], b[3], b[0])):
-                f = bm_matte.faces.new(q)
-                f.smooth = True
-            for gr_list in (gl_in_rows, gl_out_rows):
-                ga, gb = gr_list[rsi], gr_list[rsi + 1]
-                fg = bm_glass.faces.new((ga[0], gb[0], gb[1], ga[1]))
-                fg.smooth = True
-
-            # 低矮段 (y < 2.0m) 兩側加薄欄杆碰撞體，保護入口導航且不封死底部開口 (rsi=0)
-            y_mid = COURTYARD_Y * ((rsi + 0.5) / float(rmp_segs))
-            if 0.08 < y_mid < 2.05 and rsi % 2 == 0:
-                loc_m = RAMP_START_DEG - RAMP_ARC_DEG * ((rsi + 1.0) / float(rmp_segs))
-                ph_m = n_phi + math.radians(loc_m)
-                seg_arc = 2.0 * r_rmp_mid * math.radians(RAMP_ARC_DEG / float(rmp_segs)) * 2.05
-                for r_side, s_tag in ((r_rmp_in, "in"), (r_rmp_out, "out")):
-                    sx_c, sz_c = px + r_side * math.sin(ph_m), pz - r_side * math.cos(ph_m)
-                    make_obb_collider(f"collider_ramp_{n_i}_lowrail_{s_tag}_{rsi:02d}", sx_c, y_mid + 0.45, sz_c, seg_arc, 1.0, 0.14, facing_phi_rad=ph_m, category="railing")
-
-        # 緩坡頂端 (ang_top_local = 116°) 接上 R=14 平台的 1.5m × 3.0m 玻璃短橋板
-        mx_tab = px + (COURTYARD_RADIUS + RAMP_GAP_FROM_PLAT * 0.5) * math.sin(top_ph_w)
-        mz_tab = pz - (COURTYARD_RADIUS + RAMP_GAP_FROM_PLAT * 0.5) * math.cos(top_ph_w)
-        rc_tb = bmesh.ops.create_cube(bm_glass, size=1.0)
-        bmesh.ops.scale(bm_glass, vec=(RAMP_WIDTH, RAMP_GAP_FROM_PLAT + 0.35, 0.10), verts=rc_tb["verts"])
-        bmesh.ops.rotate(bm_glass, cent=(0, 0, 0), matrix=Matrix.Rotation(-top_ph_w, 3, "Z"), verts=rc_tb["verts"])
-        bmesh.ops.translate(bm_glass, vec=t2b_pos(mx_tab, COURTYARD_Y - 0.05, mz_tab), verts=rc_tb["verts"])
-
-        ramp_metrics_list.append({
-            "courtyard": n_i,
-            "notch_deg": 60.0 * (n_i - 1),
-            "width_m": RAMP_WIDTH,
-            "length_m": round(rmp_len, 3),
-            "grade": round(rmp_grade, 5),
-            "slope_ratio": f"1:{rmp_len / COURTYARD_Y:.2f}",
-            "min_clearance_to_exterior_wall_m": round(min_wall_dist, 3),
-        })
-
-        # (f) 平台外緣玻璃欄杆 (高 1.1m) + 碰撞體（自動在兩座步橋、電梯、緩坡頂端留出 3.2m 開口！）
+        # (f) 平台外緣薄玻璃欄杆 (高 1.1m) + 碰撞體（僅在兩座玻璃步橋與電梯留出開口；原接緩坡邊緣已補齊一致薄玻璃欄杆！）
         open_degs = [
             *(( (ba - math.degrees(n_phi)) % 360.0, 7.2 ) for ba in bridge_angles_on_ct[n_i]),
             ((ang_lift_on_ct - math.degrees(n_phi)) % 360.0, 6.2),
-            (ang_top_local, 7.2),
         ]
 
         def _is_ct_rail_open(ldeg: float) -> bool:
@@ -3547,7 +4254,7 @@ def build_stage_c_outdoor_world() -> dict:
             if ri % 2 == 0:
                 xm_c, zm_c = px + COURTYARD_RADIUS * math.sin(pm_w), pz - COURTYARD_RADIUS * math.cos(pm_w)
                 chw_c = 2.0 * COURTYARD_RADIUS * math.sin(math.radians(5.0))
-                make_obb_collider(f"collider_ct{n_i}_rail_{ri:02d}", xm_c, COURTYARD_Y + RAILING_HEIGHT * 0.5, zm_c, chw_c * 2.0, RAILING_HEIGHT, 0.16, facing_phi_rad=pm_w, category="railing")
+                make_obb_collider(f"collider_ct{n_i}_rail_{ri:02d}", xm_c, COURTYARD_Y + RAILING_HEIGHT * 0.5, zm_c, chw_c * 1.04, RAILING_HEIGHT, 0.16, facing_phi_rad=pm_w, category="railing")
 
         # (g) 平台上的物件（6 座完全相同配置，保留 >=3.6m 寬主通道不擋步橋、電梯與緩坡！）：
         #     1 個大圓花槽 (R=3 + 細幹樹)、2 個小花槽 (R=1.6 + 細幹樹)、3 棵細幹樹、4 張膠囊座椅、2 根全息柱、3 盞路燈
@@ -3588,53 +4295,11 @@ def build_stage_c_outdoor_world() -> dict:
             if lm_i <= 2:
                 _add_light_marker(f"light_courtyard_{(n_i-1)*2 + lm_i:02d}", lmx, COURTYARD_Y + 4.1, lmz, "street", "warm", 1.7, 22.0)
 
-    # --- 4. 緩坡下端接地處淺色鋪面 + 寬 3m 連通環城步道鋪面（與環城步道同材質 mat_promenade_inlay，其餘空地完全留白） ---
+    # --- 4. 環城步道 (r=117.5, 寬 4, 鑲嵌線；已刪除 6 處緩坡下端圓形鋪面與連通鑲嵌走道) ---
     bm_rw = bmesh.new()
     uv_rw = bm_rw.loops.layers.uv.verify()
     r_w_in = RING_WALK_RADIUS - RING_WALK_WIDTH * 0.5   # 115.5
     r_w_out = RING_WALK_RADIUS + RING_WALK_WIDTH * 0.5  # 119.5
-
-    for n_i in range(1, LOBE_COUNT + 1):
-        px, pz, n_phi = courtyard_center_xz(n_i)
-        r_rmp_mid = COURTYARD_RADIUS + RAMP_GAP_FROM_PLAT + RAMP_WIDTH * 0.5  # 17.0
-        bot_ph_w = n_phi + math.radians(RAMP_START_DEG)
-        bx_bot, bz_bot = px + r_rmp_mid * math.sin(bot_ph_w), pz - r_rmp_mid * math.cos(bot_ph_w)
-
-        # (a) 緩坡下端接地處圓形淺色緩衝鋪面 (半徑 2.5m, 順著坡底切向微前移 1.0m 完整承接 3m 坡口)
-        pad_x = bx_bot + math.cos(bot_ph_w) * 1.0
-        pad_z = bz_bot + math.sin(bot_ph_w) * 1.0
-        pad_r = 2.5
-        segs_pd = 20
-        vc_pd = bm_rw.verts.new(t2b_vec((pad_x, 0.004, pad_z)))
-        r_pd = []
-        for i in range(segs_pd):
-            a = (2.0 * math.pi * i) / float(segs_pd)
-            r_pd.append(bm_rw.verts.new(t2b_vec((pad_x + math.cos(a) * pad_r, 0.004, pad_z + math.sin(a) * pad_r))))
-        for i in range(segs_pd):
-            ni = (i + 1) % segs_pd
-            f_pd = bm_rw.faces.new((vc_pd, r_pd[ni], r_pd[i]))
-            a0 = (2.0 * math.pi * (ni / float(segs_pd)))
-            a1 = (2.0 * math.pi * (i / float(segs_pd)))
-            for lp, uv_c in zip(f_pd.loops, ((0.5, 0.5), (0.5 + 0.42 * math.cos(a0), 0.5 + 0.42 * math.sin(a0)), (0.5 + 0.42 * math.cos(a1), 0.5 + 0.42 * math.sin(a1)))):
-                lp[uv_rw].uv = uv_c
-
-        # (b) 寬 3.0m 的直線鋪面步道連到環城步道內緣 (凹口軸線 r = 115.8m，無障礙銜接環城步道)
-        dst_x, dst_z = polar_cw_xz(r_w_in + 0.30, n_phi)
-        dx_w, dz_w = dst_x - pad_x, dst_z - pad_z
-        w_len = max(1e-6, math.hypot(dx_w, dz_w))
-        ux_w, uz_w = dx_w / w_len, dz_w / w_len
-        # 橫向半寬 1.5m (總寬 3.0m)
-        rx_w, rz_w = -uz_w * 1.5, ux_w * 1.5
-        p0_l = bm_rw.verts.new(t2b_vec((pad_x - rx_w, 0.003, pad_z - rz_w)))
-        p0_r = bm_rw.verts.new(t2b_vec((pad_x + rx_w, 0.003, pad_z + rz_w)))
-        p1_r = bm_rw.verts.new(t2b_vec((dst_x + rx_w, 0.003, dst_z + rz_w)))
-        p1_l = bm_rw.verts.new(t2b_vec((dst_x - rx_w, 0.003, dst_z - rz_w)))
-        f_wk = bm_rw.faces.new((p0_l, p1_l, p1_r, p0_r))
-        u_rep = w_len / 4.0
-        for lp, uv_c in zip(f_wk.loops, ((0.0, 0.0), (u_rep, 0.0), (u_rep, 1.0), (0.0, 1.0))):
-            lp[uv_rw].uv = uv_c
-
-    # --- 5. 環城步道 (r=117.5, 寬 4, 鑲嵌線)、外圈單排細幹樹 (r=120.2)、屋尖全息柱與 16 盞路燈 ---
     segs_rw = 120
     rw_verts = []
     for i in range(segs_rw + 1):
@@ -3652,37 +4317,715 @@ def build_stage_c_outdoor_world() -> dict:
     OUTDOOR_STATIC_PARTS.append(create_mesh_obj("_ring_walk_promenade", bm_rw, "mat_promenade_inlay", "City_Shell", auto_uv=False))
 
     # 每個屋尖外 2 根全息柱 (r=114.0, 角度 = 屋尖方位 ±6°)
+    holo_pts: list[tuple[float, float]] = []
     for k_i in range(1, LOBE_COUNT + 1):
         _, _, tip_phi = lobe_center_xz(k_i)
         for s_i, off_d in enumerate((-TIP_HOLO_OFFSET_DEG, TIP_HOLO_OFFSET_DEG), start=1):
             hp_ph = tip_phi + math.radians(off_d)
             hpx, hpz = polar_cw_xz(TIP_HOLO_RADIUS, hp_ph)
+            holo_pts.append((hpx, hpz))
             _append_holo_pillar_bmesh(bm_metal, bm_sign, hpx, 0.0, hpz, hp_ph, col_radius=0.28, height=2.65, with_alba_band=True)
             make_obb_collider(f"collider_tip{k_i}_holo_{s_i}", hpx, 1.35, hpz, 0.6, 2.7, 0.6, category="prop", is_cylinder=True)
 
-    # 沿環城步道 16 盞夜間路燈 (避開 6 個凹口軸線入口，不再放環城花槽與環形座椅！)
+    # 沿環城步道既有 16 盞夜間路燈
+    exist_lamp_pts: list[tuple[float, float]] = []
     for sl_i in range(RING_STREET_LIGHTS):
-        deg_sl = (360.0 * sl_i) / float(RING_STREET_LIGHTS) + 11.25  # 偏移 11.25° 自動避開所有 60°*k 凹口入口！
+        deg_sl = (360.0 * sl_i) / float(RING_STREET_LIGHTS) + 11.25
         ph_sl = math.radians(deg_sl)
         slx, slz = polar_cw_xz(115.0, ph_sl)
+        exist_lamp_pts.append((slx, slz))
         _append_aero_street_lamp_bmesh(bm_metal, slx, 0.0, slz, ph_sl, height=4.8)
         make_obb_collider(f"collider_ring_lamp_{sl_i+1:02d}", slx, 2.4, slz, 0.35, 4.8, 0.35, category="prop", is_cylinder=True)
         _add_light_marker(f"light_ring_{sl_i+1:02d}", slx, 4.7, slz, "street", "warm", 1.8, 26.0)
 
-    # 外圈單排細幹樹：半徑 120.2，間距約 9m（每 4.3° 一棵），避開 6 個凹口入口 (±5.5°)，且嚴格限制冠半徑不碰內殼 R=124！
+    # --- 5b. 環城步道豐富化物件（保留既有 58 件原編號，並於 6 處原緩坡走道讓出區段補上 6 件，共 64 件） ---
+    shared_ring_props = build_shared_ring_prop_meshes()
+    sector_prop_layouts: list[list[tuple[float, str, str]]] = [
+        # Sector 1 (0°..60°, 原 10 件)
+        [(6.8, "sign", "inner"), (10.2, "lamp", "outer"), (15.8, "rail", "outer"), (19.3, "planter", "inner"),
+         (25.8, "bench", "outer"), (30.2, "rest", "inner"), (37.0, "sculpture", "outer"), (40.6, "lamp", "inner"),
+         (46.8, "rail", "outer"), (52.4, "lamp", "outer")],
+        # Sector 2 (60°..120°, 原 10 件)
+        [(6.8, "lamp", "inner"), (10.4, "bench", "inner"), (16.2, "planter", "outer"), (19.8, "rail", "outer"),
+         (26.2, "sculpture", "inner"), (30.6, "lamp", "outer"), (37.2, "rest", "outer"), (41.0, "bench", "outer"),
+         (47.2, "sign", "inner"), (52.4, "planter", "inner")],
+        # Sector 3 (120°..180°, 原 9 件)
+        [(7.2, "planter", "outer"), (11.0, "bench", "outer"), (17.6, "lamp", "inner"), (21.4, "sign", "outer"),
+         (28.4, "rail", "outer"), (34.8, "sculpture", "outer"), (38.6, "rest", "inner"), (45.6, "lamp", "outer"),
+         (52.0, "lamp", "inner")],
+        # Sector 4 (180°..240°, 原 10 件)
+        [(6.8, "sign", "inner"), (10.3, "lamp", "outer"), (16.0, "bench", "inner"), (19.6, "planter", "inner"),
+         (26.0, "rail", "outer"), (30.4, "sculpture", "inner"), (37.0, "lamp", "outer"), (40.8, "rest", "outer"),
+         (47.0, "rail", "outer"), (52.4, "planter", "outer")],
+        # Sector 5 (240°..300°, 原 10 件)
+        [(6.8, "lamp", "outer"), (10.4, "planter", "inner"), (16.2, "bench", "outer"), (19.8, "rest", "inner"),
+         (26.2, "sculpture", "outer"), (30.6, "lamp", "inner"), (37.2, "rail", "outer"), (41.0, "bench", "inner"),
+         (47.2, "sign", "outer"), (52.4, "lamp", "outer")],
+        # Sector 6 (300°..360°, 原 9 件)
+        [(7.2, "lamp", "inner"), (11.0, "sign", "inner"), (17.6, "rail", "outer"), (21.4, "bench", "outer"),
+         (28.4, "planter", "outer"), (34.8, "lamp", "outer"), (38.6, "sculpture", "inner"), (45.6, "rest", "outer"),
+         (52.0, "lamp", "inner")],
+    ]
+
+    # 取消原緩坡下端連通走道淨空後，於 6 個凹口銜接處 (59.5° + 60°*m) 補回 6 件步道物件（尾端追加編號，不改動既有 1..58 編號！）
+    notch_fill_props: list[tuple[int, float, str, str]] = [
+        (0, 59.5, "bench", "outer"),
+        (1, 59.5, "planter", "inner"),
+        (2, 59.5, "rail", "outer"),
+        (3, 59.5, "rest", "inner"),
+        (4, 59.5, "sculpture", "outer"),
+        (5, 59.5, "sign", "inner"),
+    ]
+
+    prop_counters = {k: 0 for k in ("bench", "planter", "lamp", "sculpture", "sign", "rest", "rail")}
+    ring_props_meta: list[dict] = []
+
+    all_prop_entries: list[tuple[int, float, str, str]] = [
+        (m_sec, loc_deg, cat, side)
+        for m_sec, sec_items in enumerate(sector_prop_layouts)
+        for loc_deg, cat, side in sec_items
+    ] + notch_fill_props
+
+    for m_sec, loc_deg, cat, side in all_prop_entries:
+        sec_base_deg = 60.0 * m_sec
+        prop_counters[cat] += 1
+        idx_cat = prop_counters[cat]
+
+        if cat == "lamp":
+            m_key = "lamp_bollard" if (idx_cat % 2 == 1) else "lamp_pole"
+        elif cat == "sculpture":
+            m_key = f"sculpture_v{(idx_cat - 1) % 3}"
+        elif cat == "rail":
+            side = "outer"
+            m_key = "rail"
+        else:
+            m_key = cat
+
+        mesh_prop, (sx_m, sy_m, sz_m) = shared_ring_props[m_key]
+
+        # 嚴格靠邊，絕不侵入步道中央 3m 寬通行帶 r ∈ [116.0, 119.0]！
+        if side == "inner":
+            if m_key == "lamp_pole":
+                r_p = 115.32
+            elif cat in ("bench", "planter", "sculpture"):
+                r_p = 115.56
+            else:
+                r_p = 115.62
+        else:
+            if cat == "rail":
+                r_p = 119.52
+            elif m_key == "lamp_pole":
+                r_p = 119.68
+            elif cat in ("bench", "planter", "sculpture"):
+                r_p = 119.44
+            else:
+                r_p = 119.38
+
+        deg_w = sec_base_deg + loc_deg
+        ph_p = math.radians(deg_w)
+        px_p, pz_p = polar_cw_xz(r_p, ph_p)
+
+        if any(math.hypot(px_p - lx, pz_p - lz) < 1.55 for lx, lz in exist_lamp_pts + holo_pts):
+            deg_w += 1.05
+            ph_p = math.radians(deg_w)
+            px_p, pz_p = polar_cw_xz(r_p, ph_p)
+
+        facing_phi = ph_p if side == "inner" else (ph_p + math.pi)
+        obj_name = f"ring_{cat}_{idx_cat}"
+        p_obj = bpy.data.objects.new(obj_name, mesh_prop)
+        p_obj.location = t2b_pos(px_p, 0.0, pz_p)
+        p_obj.rotation_euler = Euler((0.0, 0.0, -facing_phi), "XYZ")
+        p_obj["ring_prop"] = cat
+        p_obj["variant"] = m_key
+        p_obj["side"] = side
+        if cat == "rest":
+            p_obj["marker"] = "ring_rest"
+            p_obj["stand_y"] = round(sy_m, 3)
+            p_obj["radius"] = 0.23
+        link_obj(p_obj, col_out)
+
+        if cat == "planter" and ENABLE_NATURE:
+            m_fol, _ = shared_ring_props["planter_foliage"]
+            f_obj = bpy.data.objects.new(f"nature_ring_planter_{idx_cat}", m_fol)
+            f_obj.location = t2b_pos(px_p, 0.0, pz_p)
+            f_obj.rotation_euler = Euler((0.0, 0.0, -facing_phi), "XYZ")
+            link_obj(f_obj, "nature")
+
+        if cat == "lamp":
+            ly_top = 0.82 if m_key == "lamp_bollard" else 3.76
+            l_int = 0.95 if m_key == "lamp_bollard" else 1.55
+            l_rng = 12.0 if m_key == "lamp_bollard" else 22.0
+            _add_light_marker(f"light_ring_{RING_STREET_LIGHTS + idx_cat:02d}", px_p, ly_top, pz_p, "street", "warm", l_int, l_rng)
+
+        rec_prop = {
+            "name": obj_name,
+            "category": cat,
+            "variant": m_key,
+            "side": side,
+            "sector": m_sec + 1,
+            "radius_m": round(r_p, 3),
+            "angle_deg": round(deg_w % 360.0, 3),
+            "position": [round(px_p, 4), 0.0, round(pz_p, 4)],
+            "size": [round(sx_m, 3), round(sy_m, 3), round(sz_m, 3)],
+            "rotation_y_rad": round(facing_phi, 4),
+        }
+        if cat == "rest":
+            rec_prop["marker"] = True
+            rec_prop["stand_position"] = [round(px_p, 4), round(sy_m, 4), round(pz_p, 4)]
+        ring_props_meta.append(rec_prop)
+
+    # --- 5c. 雙排混合樹種與低矮灌木叢（取消原緩坡下端 3m 淨空限制，依 5~6m 不等距規則補齊被讓出位置） ---
+    skipped_inner_clearance_lt_1_5m = 0
     if ENABLE_NATURE:
-        n_cand = 84  # 2*pi*120.2 / 84 = 8.99m 間距 (落於 8~10m！)
-        for ti in range(n_cand):
-            deg_t = (360.0 * ti) / float(n_cand)
-            near_notch = any(abs(((deg_t - 60.0 * m + 180.0) % 360.0) - 180.0) < 5.2 for m in range(6))
-            near_se = abs(((deg_t - 120.0 + 180.0) % 360.0) - 180.0) < 15.0
-            if near_notch or near_se:
+        ring_prop_pts = [(rp["position"][0], rp["position"][2], rp["size"][0] * 0.5) for rp in ring_props_meta]
+
+        # (1) 外側樹 (r=120.2)：全環依 5~6m 不等距連續推進（含原 6 處緩坡走道讓出區段），每方位僅保留一段自然開闊視廊
+        outer_open_centers = tuple(60.0 * m + off for m, off in enumerate((21.0, 38.0, 24.5, 40.0, 22.0, 36.5)))
+        outer_mix_cycle = (0, 1, 3, 2, 4, 1, 3, 0, 2, 4, 3, 1)
+        o_seq = 0
+        deg_cur = 0.4 + rng.uniform(0.0, 0.5)
+        while deg_cur < 358.2:
+            step_m = rng.uniform(5.2, 6.0)
+            if any(abs(((deg_cur - gc + 180.0) % 360.0) - 180.0) < 9.4 for gc in outer_open_centers):
+                deg_cur += math.degrees(step_m / OUTER_TREE_RADIUS)
                 continue
-            ph_t = math.radians(deg_t)
+            ph_t = math.radians(deg_cur)
             tx_o, tz_o = polar_cw_xz(OUTER_TREE_RADIUS, ph_t)
-            v_pick = ti % 3
-            sc_t = rng.uniform(0.80, 1.12)
-            _place_linked_tree(tree_variants, tx_o, 0.0, tz_o, v_pick, sc_t, rng.uniform(0, 6.28), tag="outer_ring")
+            v_pick = outer_mix_cycle[o_seq % len(outer_mix_cycle)]
+            o_seq += 1
+            if v_pick == 3:
+                sc_t = rng.uniform(0.74, 0.85)
+            else:
+                sc_t = rng.uniform(0.78, 1.14)
+
+            base_h_v, base_cr_v = tree_variants[v_pick][1], tree_variants[v_pick][2]
+            y_cr = min(DOME_INNER_RADIUS - 2.0, base_h_v * sc_t * 0.88)
+            r_dome_y = math.sqrt(DOME_INNER_RADIUS ** 2 - y_cr ** 2)
+            max_sc_dome = (r_dome_y - OUTER_TREE_RADIUS - 0.85) / max(0.2, base_cr_v)
+            sc_t = min(sc_t, 2.42 / max(0.2, base_cr_v), max_sc_dome)
+
+            if sc_t >= 0.68:
+                if any(math.hypot(tx_o - px, tz_o - pz) < 1.10 for px, pz, _ in ring_prop_pts):
+                    ph_nudge = math.radians(deg_cur + 0.85)
+                    tx_o, tz_o = polar_cw_xz(OUTER_TREE_RADIUS, ph_nudge)
+                _place_linked_tree(tree_variants, tx_o, 0.0, tz_o, v_pick, sc_t, rng.uniform(0, 6.28), tag="outer_ring")
+
+            deg_cur += math.degrees(step_m / OUTER_TREE_RADIUS)
+
+        # (2) 步道內側樹（錯開於 r≈113.1~114.6m，取消原緩坡下端淨空並補齊凹口區段；與外牆及屋簷尖端淨距 <1.5m 仍跳過）
+        inner_open_centers = (42.0, 19.5, 43.0, 18.5, 41.5, 20.5)
+        inner_mix_cycle = (4, 3, 0, 1, 3, 2, 0, 3, 4, 1)
+        sector_inner_cands: list[list[tuple[float, float, int, float, float]]] = [[] for _ in range(6)]
+        i_seq = 0
+        for m_sec in range(6):
+            sec_base = 60.0 * m_sec
+            gap_c = sec_base + inner_open_centers[m_sec]
+            deg_cur = sec_base + 0.6 + rng.uniform(0.0, 0.6)
+            deg_end = sec_base + 58.6
+            while deg_cur <= deg_end:
+                step_m = rng.uniform(6.0, 8.6)
+                if abs(deg_cur - gap_c) < 5.5:
+                    deg_cur += math.degrees(step_m / 114.0)
+                    continue
+
+                v_pick = inner_mix_cycle[i_seq % len(inner_mix_cycle)]
+                r_in = rng.uniform(113.10, 113.55) if (i_seq % 2 == 0) else rng.uniform(114.42, 114.65)
+                i_seq += 1
+
+                if v_pick == 3:
+                    sc_t = rng.uniform(0.75, 0.88)
+                    r_in = min(r_in, 114.55)
+                else:
+                    sc_t = rng.uniform(0.76, 1.06)
+
+                base_cr_v = tree_variants[v_pick][2]
+                sc_t = min(sc_t, 2.40 / max(0.2, base_cr_v))
+                actual_cr = base_cr_v * sc_t
+
+                ph_i = math.radians(deg_cur)
+                tx_i, tz_i = polar_cw_xz(r_in, ph_i)
+
+                clear_wall = float(sdf_wall_np(tx_i, tz_i)) - actual_cr
+                clear_roof = float(sdf_flower_np(tx_i, tz_i)) - actual_cr
+                if clear_wall < 1.5 or clear_roof < 1.5:
+                    skipped_inner_clearance_lt_1_5m += 1
+                    deg_cur += math.degrees(step_m / 114.0)
+                    continue
+
+                if (
+                    all(math.hypot(tx_i - hx, tz_i - hz) >= 2.25 for hx, hz in holo_pts)
+                    and all(math.hypot(tx_i - lx, tz_i - lz) >= 2.00 for lx, lz in exist_lamp_pts)
+                    and all(math.hypot(tx_i - px, tz_i - pz) >= max(1.45, hw + 0.55) for px, pz, hw in ring_prop_pts)
+                ):
+                    sector_inner_cands[m_sec].append((tx_i, tz_i, v_pick, sc_t, rng.uniform(0, 6.28)))
+
+                deg_cur += math.degrees(step_m / 114.0)
+
+        max_len_sec = max((len(lst) for lst in sector_inner_cands), default=0)
+        for round_i in range(max_len_sec):
+            for m_sec in range(6):
+                if len(TREES_JSON_RECORDS) >= MAX_TREES:
+                    break
+                if round_i < len(sector_inner_cands[m_sec]):
+                    tx_i, tz_i, vp_i, sc_i, yw_i = sector_inner_cands[m_sec][round_i]
+                    _place_linked_tree(tree_variants, tx_i, 0.0, tz_i, vp_i, sc_i, yw_i, tag="inner_ring")
+
+    # --- 5d. 六個凹口花園地面填充（多色薄鋪面、3m 放射步道＋屋門短步道、不規則弧形花圃＋開放細發光線、混合樹叢、帶狀灌木、低矮設施，無 collider_*） ---
+    shared_court = build_shared_court_garden_meshes()
+    court_props_meta: list[dict] = []
+    court_shrub_records: list[dict] = []
+
+    # 彙整全場景禁區基準點：lift_ct_n (4m)、12 座玻璃橋落點 (3m)、216 根中庭柱 (1.5m)、12 根全息柱 (1.5m)、6 扇一樓戶外門 (2.2m)
+    lift_forbid_pts: list[tuple[float, float]] = []
+    col_forbid_pts: list[tuple[float, float]] = []
+    ct_centers_pts: list[tuple[float, float]] = []
+    bridge_forbid_pts: list[tuple[float, float]] = []
+    door_out_forbid_pts: list[tuple[float, float]] = []
+
+    for n_i in range(1, LOBE_COUNT + 1):
+        px_c, pz_c, n_ph = courtyard_center_xz(n_i)
+        ct_centers_pts.append((px_c, pz_c))
+        lf_ph = n_ph + math.radians(COURTYARD_LIFT_DEG_OFFSET)
+        lift_forbid_pts.append(polar_cw_xz(COURTYARD_LIFT_R, lf_ph))
+        for r_cr, n_cols in ((4.2, 6), (8.4, 12), (12.6, 18)):
+            for ci in range(n_cols):
+                c_ph = n_ph + (2.0 * math.pi * ci) / float(n_cols)
+                col_forbid_pts.append((px_c + r_cr * math.sin(c_ph), pz_c - r_cr * math.cos(c_ph)))
+
+    for k_i in range(1, LOBE_COUNT + 1):
+        cx_l, cz_l, l_ph = lobe_center_xz(k_i)
+        door_out_forbid_pts.append((cx_l + LOBE_WALL_RADIUS * math.sin(l_ph), cz_l - LOBE_WALL_RADIUS * math.cos(l_ph)))
+        door_out_forbid_pts.append((cx_l + (LOBE_WALL_RADIUS + 1.2) * math.sin(l_ph), cz_l - (LOBE_WALL_RADIUS + 1.2) * math.cos(l_ph)))
+        for is_a in (True, False):
+            (dx_b, dz_b), (ex_b, ez_b), _ = _courtyard_bridge_endpoints(k_i, is_a)
+            bridge_forbid_pts.extend([(dx_b, dz_b), (ex_b, ez_b)])
+
+    def _pt_seg_d(px: float, pz: float, ax: float, az: float, bx: float, bz: float) -> float:
+        vx, vz = bx - ax, bz - az
+        l2 = vx * vx + vz * vz
+        if l2 <= 1e-9:
+            return math.hypot(px - ax, pz - az)
+        t = max(0.0, min(1.0, ((px - ax) * vx + (pz - az) * vz) / l2))
+        return math.hypot(px - (ax + t * vx), pz - (az + t * vz))
+
+    # 預先計算各凹口步道折線，用於保護步道動線暢通並計算植栽至主步道距離
+    notch_main_path_segs: dict[int, list[tuple[float, float, float, float]]] = {}
+    notch_sub_path_segs: dict[int, list[tuple[float, float, float, float]]] = {}
+    for n_i in range(1, LOBE_COUNT + 1):
+        _, _, n_ph = courtyard_center_xz(n_i)
+        p_a = polar_cw_xz(93.0, n_ph)
+        p_b = polar_cw_xz(115.6, n_ph)
+        notch_main_path_segs[n_i] = [(p_a[0], p_a[1], p_b[0], p_b[1])]
+        subs: list[tuple[float, float, float, float]] = []
+        px_c, pz_c, _ = courtyard_center_xz(n_i)
+        ap_pts = [
+            (px_c + 15.85 * math.sin(n_ph + math.radians(d_a)), pz_c - 15.85 * math.cos(n_ph + math.radians(d_a)))
+            for d_a in np.linspace(8.0, 172.0, 9).tolist()
+        ] + [
+            local_cw_to_world_t(0.0, 0.0, n_ph, 1.4, 0.0, 61.0)[::2],
+            local_cw_to_world_t(0.0, 0.0, n_ph, 0.6, 0.0, 50.6)[::2],
+        ]
+        for i_s in range(len(ap_pts) - 1):
+            subs.append((ap_pts[i_s][0], ap_pts[i_s][1], ap_pts[i_s + 1][0], ap_pts[i_s + 1][1]))
+        for s_lr in (-1.0, 1.0):
+            br_p = [
+                polar_cw_xz(r_v, n_ph + math.radians(s_lr * d_v))
+                for r_v, d_v in ((104.2, 1.1), (105.6, 6.0), (107.8, 12.5), (109.8, 19.0), (110.7, 24.5), (110.25, 30.0))
+            ]
+            for i_s in range(len(br_p) - 1):
+                subs.append((br_p[i_s][0], br_p[i_s][1], br_p[i_s + 1][0], br_p[i_s + 1][1]))
+        sp_a = polar_cw_xz(109.4, n_ph + math.radians(30.0))
+        sp_b = polar_cw_xz(115.6, n_ph + math.radians(30.0))
+        subs.append((sp_a[0], sp_a[1], sp_b[0], sp_b[1]))
+        notch_sub_path_segs[n_i] = subs
+
+    def _court_3d_item_valid(tx: float, tz: float, item_r: float, item_h: float, notch_idx: int, check_paths: bool = True) -> bool:
+        rr = math.hypot(tx, tz)
+        # 禁區 4 & 6：不進環城步道中央通行帶 [116, 119]（保持在步道內緣 115.4m 內），且與外罩內殼 3D 淨距 >= 1.0m
+        if rr + item_r > 115.40 or rr - item_r < 47.4:
+            return False
+        y_top = min(DOME_INNER_RADIUS - 1.5, max(0.2, item_h))
+        if math.sqrt(DOME_INNER_RADIUS ** 2 - y_top ** 2) - (rr + item_r) < 1.0:
+            return False
+        # 禁區 1：lift_ct_n 周圍 4m 淨空
+        if any(math.hypot(tx - lx, tz - lz) - item_r < 4.02 for lx, lz in lift_forbid_pts):
+            return False
+        # 禁區 2：12 座玻璃橋落點周圍 3m 淨空
+        if any(math.hypot(tx - bx, tz - bz) - item_r < 3.02 for bx, bz in bridge_forbid_pts):
+            return False
+        # 禁區 3：中庭柱子周圍 1.5m 淨空，且不進入中庭正下方地面圓盤 (R=14.85m)
+        if any(math.hypot(tx - cx_p, tz - cz_p) - item_r < 1.52 for cx_p, cz_p in col_forbid_pts):
+            return False
+        if any(math.hypot(tx - px_c, tz - pz_c) < 14.95 + item_r * 0.6 for px_c, pz_c in ct_centers_pts):
+            return False
+        # 禁區 5：全息柱 (r=114.0) 與既有環城路燈周圍 1.5m 淨空、戶外門前 2.2m 淨空
+        if any(math.hypot(tx - hx, tz - hz) - item_r < 1.52 for hx, hz in holo_pts):
+            return False
+        if any(math.hypot(tx - lx, tz - lz) - item_r < 1.52 for lx, lz in exist_lamp_pts):
+            return False
+        if any(math.hypot(tx - dx, tz - dz) - item_r < 2.20 for dx, dz in door_out_forbid_pts):
+            return False
+        # 禁區 6：與實體玻璃外牆及雲朵屋簷尖端輪廓最小淨距 >= 1.5m
+        if float(sdf_wall_np(tx, tz)) - item_r < 1.52 or float(sdf_flower_np(tx, tz)) - item_r < 1.52:
+            return False
+        if check_paths:
+            for ax, az, bx, bz in notch_main_path_segs[notch_idx]:
+                if _pt_seg_d(tx, tz, ax, az, bx, bz) < 1.60 + item_r * 0.45:
+                    return False
+            for ax, az, bx, bz in notch_sub_path_segs[notch_idx]:
+                if _pt_seg_d(tx, tz, ax, az, bx, bz) < 1.22 + item_r * 0.40:
+                    return False
+        return True
+
+    def _dist_to_notch_main_path(tx: float, tz: float, notch_idx: int) -> float:
+        return min(_pt_seg_d(tx, tz, ax, az, bx, bz) for ax, az, bx, bz in notch_main_path_segs[notch_idx])
+
+    # (1) 放置 6 組旋轉對稱薄鋪面 court_paving_1..6 與步道 court_path_1..12
+    m_pv, sz_pv = shared_court["paving"]
+    m_pr, sz_pr = shared_court["path_radial"]
+    m_pd, sz_pd = shared_court["path_door"]
+    for n_i in range(1, LOBE_COUNT + 1):
+        _, _, n_ph = courtyard_center_xz(n_i)
+        pv_name = f"court_paving_{n_i}"
+        pv_obj = bpy.data.objects.new(pv_name, m_pv)
+        pv_obj.rotation_euler = Euler((0.0, 0.0, -n_ph), "XYZ")
+        pv_obj["court_prop"] = "paving"
+        pv_obj["notch"] = n_i
+        link_obj(pv_obj, col_out)
+        rep_pv = polar_cw_xz(101.5, n_ph)
+        court_props_meta.append({
+            "name": pv_name,
+            "category": "paving",
+            "variant": "paving_4tone",
+            "notch": n_i,
+            "position": [round(rep_pv[0], 4), 0.015, round(rep_pv[1], 4)],
+            "origin": [0.0, 0.0, 0.0],
+            "size": list(sz_pv),
+            "rotation_y_rad": round(n_ph, 4),
+        })
+
+        pr_idx = (n_i - 1) * 2 + 1
+        pr_name = f"court_path_{pr_idx}"
+        pr_obj = bpy.data.objects.new(pr_name, m_pr)
+        pr_obj.rotation_euler = Euler((0.0, 0.0, -n_ph), "XYZ")
+        pr_obj["court_prop"] = "path_radial"
+        pr_obj["notch"] = n_i
+        link_obj(pr_obj, col_out)
+        rep_pr = polar_cw_xz(104.3, n_ph)
+        court_props_meta.append({
+            "name": pr_name,
+            "category": "path",
+            "variant": "path_radial_3m",
+            "notch": n_i,
+            "position": [round(rep_pr[0], 4), 0.024, round(rep_pr[1], 4)],
+            "origin": [0.0, 0.0, 0.0],
+            "size": list(sz_pr),
+            "rotation_y_rad": round(n_ph, 4),
+        })
+
+        pd_idx = (n_i - 1) * 2 + 2
+        pd_name = f"court_path_{pd_idx}"
+        pd_obj = bpy.data.objects.new(pd_name, m_pd)
+        pd_obj.rotation_euler = Euler((0.0, 0.0, -n_ph), "XYZ")
+        pd_obj["court_prop"] = "path_door"
+        pd_obj["notch"] = n_i
+        link_obj(pd_obj, col_out)
+        rep_pd = polar_cw_xz(108.8, n_ph + math.radians(15.0))
+        court_props_meta.append({
+            "name": pd_name,
+            "category": "path",
+            "variant": "path_lobe_doors",
+            "notch": n_i,
+            "position": [round(rep_pd[0], 4), 0.022, round(rep_pd[1], 4)],
+            "origin": [0.0, 0.0, 0.0],
+            "size": list(sz_pd),
+            "rotation_y_rad": round(n_ph, 4),
+        })
+
+    # (2) 不規則弧形花圃邊界（含開放式 <=0.08m 細發光線）court_bed_N + 低矮設施（每凹口 10 件 ∈ [8,12]）
+    #     所有座標對 6 凹口旋轉對稱：
+    bed_local_templates = (
+        # (r_polar, deg_offset, variant_key, yaw_offset_deg)
+        (98.8,  -5.6, "bed_v0",  14.0),
+        (98.8,   5.6, "bed_v1", -16.0),
+        (111.6, -7.8, "bed_v1",  22.0),
+        (111.6,  7.8, "bed_v0", -20.0),
+        (54.8,  -4.2, "bed_v2",  10.0),
+    )
+    facility_local_templates = (
+        # 每凹口 10 件 ∈ [8, 12]：2 座薄板藤架 + 3 張長椅 + 3 盞地燈／細桿路燈 + 2 座雕塑
+        # (r_polar, deg_offset, category, variant_mode, yaw_offset_deg)
+        (101.5,  13.8, "pergola",   "pergola_v0",  165.0),
+        (56.0,    6.6, "pergola",   "pergola_v1",  185.0),
+        (97.6,   -2.3, "bench",     "bench",        90.0),
+        (106.4,   2.3, "bench",     "bench",       -90.0),
+        (52.8,    3.2, "bench",     "bench",       180.0),
+        (96.8,   -2.2, "lamp",      "lamp_bollard", 90.0),
+        (102.0,   2.2, "lamp",      "lamp_bollard", -90.0),
+        (111.4,   3.4, "lamp",      "lamp_pole",    -90.0),
+        (102.8,  -6.6, "sculpture", "cycle",        25.0),
+        (101.2, -13.6, "sculpture", "cycle",       -30.0),
+    )
+
+    court_cat_counts = {k: 0 for k in ("bed", "bench", "lamp", "sculpture", "pergola")}
+    placed_court_obstacles: list[tuple[float, float, float]] = []
+
+    for n_i in range(1, LOBE_COUNT + 1):
+        _, _, n_ph = courtyard_center_xz(n_i)
+        # 花圃 court_bed_N
+        for r_b, d_b, b_var, y_off in bed_local_templates:
+            ph_w = n_ph + math.radians(d_b)
+            bx_w, bz_w = polar_cw_xz(r_b, ph_w)
+            m_bed, sz_b = shared_court[b_var]
+            b_rad = max(sz_b[0], sz_b[2]) * 0.36
+            if not _court_3d_item_valid(bx_w, bz_w, b_rad, sz_b[1], n_i, check_paths=True):
+                continue
+            court_cat_counts["bed"] += 1
+            b_idx = court_cat_counts["bed"]
+            b_name = f"court_bed_{b_idx}"
+            yw_r = ph_w + math.radians(y_off)
+            b_obj = bpy.data.objects.new(b_name, m_bed)
+            b_obj.location = t2b_pos(bx_w, 0.0, bz_w)
+            b_obj.rotation_euler = Euler((0.0, 0.0, -yw_r), "XYZ")
+            b_obj["court_prop"] = "bed"
+            b_obj["notch"] = n_i
+            link_obj(b_obj, col_out)
+            court_props_meta.append({
+                "name": b_name,
+                "category": "bed",
+                "variant": b_var,
+                "notch": n_i,
+                "position": [round(bx_w, 4), 0.0, round(bz_w, 4)],
+                "size": list(sz_b),
+                "rotation_y_rad": round(yw_r, 4),
+            })
+
+        # 低矮設施 court_bench_N / court_lamp_N / court_sculpture_N / court_pergola_N
+        for r_f, d_f, f_cat, v_mode, y_off in facility_local_templates:
+            ph_w = n_ph + math.radians(d_f)
+            fx_w, fz_w = polar_cw_xz(r_f, ph_w)
+            next_idx = court_cat_counts[f_cat] + 1
+            if f_cat == "sculpture":
+                v_key = f"sculpture_v{(next_idx - 1) % 3}"
+                m_fac, sz_f = shared_ring_props[v_key]
+            elif f_cat == "pergola":
+                v_key = v_mode
+                m_fac, sz_f = shared_court[v_key]
+            else:
+                v_key = v_mode
+                m_fac, sz_f = shared_ring_props[v_key]
+
+            f_rad = max(sz_f[0], sz_f[2]) * 0.42
+            # 沿步道邊緣長椅與路燈允許貼近步道外側 (>=1.72m 離主步道中線，確保 3m 主步道完全淨空)
+            if not _court_3d_item_valid(fx_w, fz_w, f_rad, sz_f[1], n_i, check_paths=False):
+                continue
+            if _dist_to_notch_main_path(fx_w, fz_w, n_i) < 1.65 + sz_f[2] * 0.45:
+                continue
+            if any(_pt_seg_d(fx_w, fz_w, ax, az, bx, bz) < 1.25 + sz_f[2] * 0.40 for ax, az, bx, bz in notch_sub_path_segs[n_i]):
+                continue
+
+            court_cat_counts[f_cat] = next_idx
+            f_name = f"court_{f_cat}_{next_idx}"
+            yw_r = ph_w + math.radians(y_off)
+            f_obj = bpy.data.objects.new(f_name, m_fac)
+            f_obj.location = t2b_pos(fx_w, 0.0, fz_w)
+            f_obj.rotation_euler = Euler((0.0, 0.0, -yw_r), "XYZ")
+            f_obj["court_prop"] = f_cat
+            f_obj["variant"] = v_key
+            f_obj["notch"] = n_i
+            link_obj(f_obj, col_out)
+            placed_court_obstacles.append((fx_w, fz_w, max(0.85, f_rad)))
+            court_props_meta.append({
+                "name": f_name,
+                "category": f_cat,
+                "variant": v_key,
+                "notch": n_i,
+                "position": [round(fx_w, 4), 0.0, round(fz_w, 4)],
+                "size": list(sz_f),
+                "rotation_y_rad": round(yw_r, 4),
+            })
+
+    # (3) 凹口混合樹叢 court_tree_N（每凹口 4 叢 ∈ [3,5]、每叢 3~5 棵 ∈ [3,7]，固定亂數種子可重現）
+    #     與帶狀低矮灌木叢 court_shrub_N（沿步道與花圃邊界分布）；
+    #     總數嚴格受 MAX_SCENE_TREES (<=220) 與 MAX_SCENE_SHRUBS (<=150) 限制，超過時先刪離主步道較遠者！
+    if ENABLE_NATURE and tree_variants:
+        # 4 叢中心（1 叢於平台與建築之間、3 叢於平台與環城步道之間；叢與叢之間留大片鋪面呼吸感）
+        cluster_specs = (
+            # (r_center, deg_offset, n_in_cluster, spread_m, variants_tuple)
+            (54.5,  -4.6, 4, 2.4, (0, 4, 1, 2)),
+            (99.2,  -9.8, 4, 2.7, (1, 2, 4, 0)),
+            (99.2,   9.8, 4, 2.7, (2, 0, 1, 4)),
+            (110.6, -9.6, 4, 2.5, (4, 1, 0, 2)),
+        )
+        shrub_ribbon_templates = (
+            # 沿 3m 放射主步道兩側、弧形花圃外緣與內側花園步道成帶狀分布
+            (96.4,  -2.2), (98.8,  -2.3), (103.6, -2.2), (108.2, -2.3), (111.8, -2.2),
+            (96.8,   2.2), (99.6,   2.3), (104.2,  2.2), (109.0,  2.3), (112.4,  2.2),
+            (97.2,  -6.8), (100.4, -5.0), (97.2,   6.8), (100.4,  5.0),
+            (106.2, -8.4), (109.0, -6.2), (106.2,  8.4), (109.0,  6.2),
+            (52.4,  -2.8), (56.8,  -5.4), (58.2,   3.4),
+        )
+
+        raw_tree_cands: list[dict] = []
+        raw_shrub_cands: list[dict] = []
+
+        for n_i in range(1, LOBE_COUNT + 1):
+            _, _, n_ph = courtyard_center_xz(n_i)
+            rng_n = random.Random(RANDOM_SEED + 1009 * n_i)
+            local_tree_pts: list[tuple[float, float]] = []
+
+            for c_idx, (rc_cl, dg_cl, n_tr, sp_m, v_tup) in enumerate(cluster_specs):
+                c_ph = n_ph + math.radians(dg_cl)
+                cl_x, cl_z = polar_cw_xz(rc_cl, c_ph)
+                for t_sub in range(n_tr):
+                    ang_j = (2.0 * math.pi * t_sub) / float(n_tr) + rng_n.uniform(-0.32, 0.32) + c_idx * 0.7
+                    rad_j = rng_n.uniform(0.65, sp_m)
+                    tx_c = cl_x + math.cos(ang_j) * rad_j
+                    tz_c = cl_z + math.sin(ang_j) * rad_j
+                    v_pick = v_tup[(t_sub + n_i) % len(v_tup)]
+                    sc_c = rng_n.uniform(0.76, 1.12)
+                    base_h_v, base_cr_v = tree_variants[v_pick][1], tree_variants[v_pick][2]
+                    sc_c = min(sc_c, 2.38 / max(0.2, base_cr_v))
+                    cr_c = base_cr_v * sc_c
+                    h_c = base_h_v * sc_c
+                    if not _court_3d_item_valid(tx_c, tz_c, cr_c, h_c, n_i, check_paths=True):
+                        continue
+                    if any(math.hypot(tx_c - ox, tz_c - oz) < orad + 0.75 for ox, oz, orad in placed_court_obstacles):
+                        continue
+                    if any(math.hypot(tx_c - lx_p, tz_c - lz_p) < 1.65 for lx_p, lz_p in local_tree_pts):
+                        continue
+                    local_tree_pts.append((tx_c, tz_c))
+                    raw_tree_cands.append({
+                        "tx": tx_c,
+                        "tz": tz_c,
+                        "v_idx": v_pick,
+                        "scale": sc_c,
+                        "yaw": rng_n.uniform(0.0, 6.283),
+                        "notch": n_i,
+                        "cluster": c_idx + 1,
+                        "height": round(h_c, 3),
+                        "crown_r": round(cr_c, 3),
+                        "dist_main": _dist_to_notch_main_path(tx_c, tz_c, n_i),
+                    })
+
+            local_shrub_pts: list[tuple[float, float]] = []
+            base_h_sh, base_cr_sh = tree_variants[3][1], tree_variants[3][2]
+            for r_s, d_s in shrub_ribbon_templates:
+                ph_s = n_ph + math.radians(d_s + rng_n.uniform(-0.22, 0.22))
+                sx_c, sz_c = polar_cw_xz(r_s + rng_n.uniform(-0.28, 0.28), ph_s)
+                sc_s = rng_n.uniform(0.74, 0.96)
+                cr_s = base_cr_sh * sc_s
+                h_s = base_h_sh * sc_s
+                if not _court_3d_item_valid(sx_c, sz_c, cr_s, h_s, n_i, check_paths=False):
+                    continue
+                if _dist_to_notch_main_path(sx_c, sz_c, n_i) < 1.58 + cr_s * 0.65:
+                    continue
+                if any(_pt_seg_d(sx_c, sz_c, ax, az, bx, bz) < 1.18 + cr_s * 0.60 for ax, az, bx, bz in notch_sub_path_segs[n_i]):
+                    continue
+                if any(math.hypot(sx_c - ox, sz_c - oz) < orad + 0.55 for ox, oz, orad in placed_court_obstacles):
+                    continue
+                if any(math.hypot(sx_c - lx_p, sz_c - lz_p) < 0.95 for lx_p, lz_p in local_tree_pts + local_shrub_pts):
+                    continue
+                local_shrub_pts.append((sx_c, sz_c))
+                raw_shrub_cands.append({
+                    "tx": sx_c,
+                    "tz": sz_c,
+                    "scale": sc_s,
+                    "yaw": rng_n.uniform(0.0, 6.283),
+                    "notch": n_i,
+                    "height": round(h_s, 3),
+                    "crown_r": round(cr_s, 3),
+                    "dist_main": _dist_to_notch_main_path(sx_c, sz_c, n_i),
+                })
+
+        # 計算現有喬木與灌木數量，若超出上限 (樹 <=220、灌木 <=150) 則依離主步道遠近先刪除較遠者！
+        existing_all_trees_cnt = len(TREES_JSON_RECORDS)
+        existing_shrubs_cnt = sum(1 for t in TREES_JSON_RECORDS if t.get("variant") == 3)
+        allow_court_trees = max(0, MAX_SCENE_TREES - existing_all_trees_cnt)
+        allow_court_shrubs = max(0, MAX_SCENE_SHRUBS - existing_shrubs_cnt)
+
+        if len(raw_tree_cands) > allow_court_trees:
+            raw_tree_cands.sort(key=lambda item: (item["dist_main"], item["notch"]))
+            raw_tree_cands = raw_tree_cands[:allow_court_trees]
+            raw_tree_cands.sort(key=lambda item: (item["notch"], item["cluster"]))
+
+        if len(raw_shrub_cands) > allow_court_shrubs:
+            raw_shrub_cands.sort(key=lambda item: (item["dist_main"], item["notch"]))
+            raw_shrub_cands = raw_shrub_cands[:allow_court_shrubs]
+            raw_shrub_cands.sort(key=lambda item: item["notch"])
+
+        for ct_i, ct_rec in enumerate(raw_tree_cands, start=1):
+            v_idx = ct_rec["v_idx"]
+            m_tr = tree_variants[v_idx][0]
+            ct_name = f"court_tree_{ct_i}"
+            t_obj = bpy.data.objects.new(ct_name, m_tr)
+            t_obj.location = t2b_pos(ct_rec["tx"], 0.0, ct_rec["tz"])
+            t_obj.rotation_euler = Euler((0.0, 0.0, -ct_rec["yaw"]), "XYZ")
+            t_obj.scale = (ct_rec["scale"], ct_rec["scale"], ct_rec["scale"])
+            t_obj["court_prop"] = "tree"
+            t_obj["notch"] = ct_rec["notch"]
+            link_obj(t_obj, "nature")
+
+            sp_nm = TREE_SPECIES_NAMES[v_idx]
+            d_diam = round(ct_rec["crown_r"] * 2.0, 3)
+            court_props_meta.append({
+                "name": ct_name,
+                "category": "tree",
+                "variant": sp_nm,
+                "notch": ct_rec["notch"],
+                "cluster": ct_rec["cluster"],
+                "position": [round(ct_rec["tx"], 4), 0.0, round(ct_rec["tz"], 4)],
+                "size": [d_diam, ct_rec["height"], d_diam],
+                "crown_radius": ct_rec["crown_r"],
+                "rotation_y_rad": round(ct_rec["yaw"], 4),
+            })
+            TREES_JSON_RECORDS.append({
+                "id": len(TREES_JSON_RECORDS) + 1,
+                "name": ct_name,
+                "variant": v_idx,
+                "species": sp_nm,
+                "tag": f"court_notch_{ct_rec['notch']}",
+                "position": [round(ct_rec["tx"], 4), 0.0, round(ct_rec["tz"], 4)],
+                "height": ct_rec["height"],
+                "crown_radius": ct_rec["crown_r"],
+                "scale": round(ct_rec["scale"], 4),
+                "rotation_y_rad": round(ct_rec["yaw"], 4),
+            })
+
+        m_sh = tree_variants[3][0]
+        for cs_i, cs_rec in enumerate(raw_shrub_cands, start=1):
+            cs_name = f"court_shrub_{cs_i}"
+            s_obj = bpy.data.objects.new(cs_name, m_sh)
+            s_obj.location = t2b_pos(cs_rec["tx"], 0.0, cs_rec["tz"])
+            s_obj.rotation_euler = Euler((0.0, 0.0, -cs_rec["yaw"]), "XYZ")
+            s_obj.scale = (cs_rec["scale"], cs_rec["scale"], cs_rec["scale"])
+            s_obj["court_prop"] = "shrub"
+            s_obj["notch"] = cs_rec["notch"]
+            link_obj(s_obj, "nature")
+
+            d_diam = round(cs_rec["crown_r"] * 2.0, 3)
+            court_props_meta.append({
+                "name": cs_name,
+                "category": "shrub",
+                "variant": "low_shrub_cluster",
+                "notch": cs_rec["notch"],
+                "position": [round(cs_rec["tx"], 4), 0.0, round(cs_rec["tz"], 4)],
+                "size": [d_diam, cs_rec["height"], d_diam],
+                "crown_radius": cs_rec["crown_r"],
+                "rotation_y_rad": round(cs_rec["yaw"], 4),
+            })
+            court_shrub_records.append({
+                "id": cs_i,
+                "name": cs_name,
+                "variant": 3,
+                "species": "low_shrub_cluster",
+                "tag": f"court_shrub_notch_{cs_rec['notch']}",
+                "position": [round(cs_rec["tx"], 4), 0.0, round(cs_rec["tz"], 4)],
+                "height": cs_rec["height"],
+                "crown_radius": cs_rec["crown_r"],
+                "scale": round(cs_rec["scale"], 4),
+                "rotation_y_rad": round(cs_rec["yaw"], 4),
+            })
 
     # 寫出戶外靜態網格至 OUTDOOR_STATIC_PARTS
     for sub_nm, bm_s, mat_s, uv_s in (
@@ -3713,7 +5056,10 @@ def build_stage_c_outdoor_world() -> dict:
 
     return {
         "lights": lights_meta,
-        "ramps": ramp_metrics_list,
+        "ring_props": ring_props_meta,
+        "court_props": court_props_meta,
+        "court_shrubs": court_shrub_records,
+        "skipped_inner_trees_clearance_lt_1_5m": skipped_inner_clearance_lt_1_5m,
         "max_tris_per_tree": max_tree_tris,
     }
 
@@ -3837,6 +5183,17 @@ def finalize_floors_and_stage_merges(stage: str) -> dict:
     stored_tris = sum(mesh_tri_cache[mn] for mn in used_mesh_names)
     rendered_tris = sum(region_rendered.values())
 
+    ring_inst_prims = 0
+    ring_unique_meshes: set[str] = set()
+    for obj in bpy.data.objects:
+        if obj.type == "MESH" and obj.data is not None:
+            nm_o = obj.name
+            if nm_o.startswith(("ring_", "nature_ring_planter_", "court_")) and not nm_o.startswith("court_tree_"):
+                mn = obj.data.name
+                ring_inst_prims += mesh_prim_cache.get(mn, 1)
+                ring_unique_meshes.add(mn)
+    ring_unique_prims = sum(mesh_prim_cache.get(mn, 1) for mn in ring_unique_meshes)
+
     return {
         "stored_triangles_in_glb": stored_tris,
         "rendered_triangles_total": rendered_tris,
@@ -3844,7 +5201,14 @@ def finalize_floors_and_stage_merges(stage: str) -> dict:
         "mesh_objects_count": mesh_objects,
         "unique_meshes_count": len(used_mesh_names),
         "estimated_draw_calls_without_instancing": est_draw_calls,
-        "estimated_draw_calls_with_threejs_instancing": max(40, est_draw_calls - 192 * 11 - max(0, len(TREES_JSON_RECORDS) * 2) + 18),
+        "estimated_draw_calls_with_threejs_instancing": max(
+            40,
+            est_draw_calls
+            - 192 * 11
+            - max(0, len(TREES_JSON_RECORDS) * 2)
+            - max(0, ring_inst_prims - ring_unique_prims)
+            + 18,
+        ),
         "triangles_by_region_rendered": region_rendered,
     }
 
@@ -3964,23 +5328,40 @@ def render_stage_previews(stage: str, contour_poly: np.ndarray) -> list[str]:
 
     cy1_x, cy1_z, cy1_phi = courtyard_center_xz(1)  # 北側高一層戶外中庭 (y=4.5 -> 人眼 4.5 + 1.6 = 6.1m)
     cy_eye = local_cw_to_world_t(cy1_x, cy1_z, cy1_phi, -8.5, COURTYARD_Y + 1.60, 7.0)
-    cy_tgt = local_cw_to_world_t(cy1_x, cy1_z, cy1_phi,  4.0, COURTYARD_Y + 2.20, -6.0)
+    cy_tgt = local_cw_to_world_t(cy1_x, cy1_z, cy1_phi,  5.5, COURTYARD_Y + 2.00, -5.5)
 
     room_eye = local_cw_to_world_t(cx1, cz1, rm1_phi, 0.55, 1.60, 13.6)
     room_tgt = local_cw_to_world_t(cx1, cz1, rm1_phi, -0.10, 1.05, 20.6)
 
-    # 一個高一層戶外中庭與其緩坡下端的人類視角 (高 1.6m，看向緩坡下端鋪面、3m 連通步道與高一層中庭)
-    ramp_bot_eye = (14.5, 1.60, -109.5)
-    ramp_bot_tgt = (-0.5, 2.80, -85.0)
+    # 高一層中庭平台近景（看向移除緩坡後的薄平台、補齊之薄玻璃欄杆、細柱、lift_ct_1 玻璃電梯與二樓玻璃步橋）
+    ct_close_eye = (19.5, 6.40, -92.5)
+    ct_close_tgt = (-1.5, 4.60, -77.5)
+
+    # 環城步道近景預覽（人眼高度 1.60m，站於 3m 中央暢通帶看向弧形步道兩側長椅、矮花槽、雕塑、休憩台、薄玻璃欄杆與雙排疏密樹列）
+    rw_ex, rw_ez = polar_cw_xz(117.50, math.radians(67.2))
+    rw_tx, rw_tz = polar_cw_xz(117.40, math.radians(81.5))
+    ring_walk_eye = (rw_ex, 1.60, rw_ez)
+    ring_walk_tgt = (rw_tx, 1.65, rw_tz)
+
+    # 從高一層中庭平台往環城步道方向看的人眼高度圖 (y = 4.5 + 1.6 = 6.1m，微偏 +1.85m 避開平台北緣 0° 路燈桿)
+    ct_to_ring_eye = (1.85, COURTYARD_Y + 1.60, -91.8)
+    ct_to_ring_tgt = (0.0, 1.35, -116.5)
+
+    # 凹口花園 45° 近景（俯瞰凹口內多色弧形鋪面、3m 放射步道、屋門短步道、樹叢、帶狀灌木、藤架與花圃細光線）
+    notch_45_eye = (34.0, 42.0, -133.0)
+    notch_45_tgt = (-1.5, 2.0, -85.0)
 
     shots = [
         ("02_birdseye_45deg.png", (-142.0, 156.0, 168.0), (0.0, 8.0, -4.0), 24.0),
         ("03_hub_human_view.png", (-7.5, 1.60, 26.0), (3.5, 9.0, -20.0), 19.0),
         ("04_lobe_atrium_view.png", atrium_eye, atrium_tgt, 18.0),
         ("05_courtyard_human_view.png", cy_eye, cy_tgt, 19.0),
-        ("06_courtyard_ramp_bot_human_view.png", ramp_bot_eye, ramp_bot_tgt, 20.0),
+        ("06_courtyard_platform_closeup.png", ct_close_eye, ct_close_tgt, 21.0),
         ("07_room_human_view.png", room_eye, room_tgt, 18.0),
         ("08_fairy_view_0_1m.png", (-2.0, 0.10, 17.5), (2.5, 4.8, -16.0), 19.0),
+        ("10_ring_walk_human_closeup.png", ring_walk_eye, ring_walk_tgt, 21.0),
+        ("11_courtyard_to_ring_human_view.png", ct_to_ring_eye, ct_to_ring_tgt, 19.0),
+        ("12_notch_garden_45deg_closeup.png", notch_45_eye, notch_45_tgt, 24.0),
     ]
 
     scene.render.resolution_x, scene.render.resolution_y = PREVIEW_RES
@@ -4081,7 +5462,13 @@ def _rasterize_colliders_onto_grid(
             blocked[r0:r1, c0:c1] |= (np.abs(lx) <= hx) & (np.abs(lz) <= hz)
 
 
-def run_stage_d_verifications_and_distances(desks_meta: list[dict], ramps_meta: list[dict], sp1_xz: tuple[float, float]) -> dict:
+def run_stage_d_verifications_and_distances(
+    desks_meta: list[dict],
+    sp1_xz: tuple[float, float],
+    ring_props_meta: list[dict] | None = None,
+    court_props_meta: list[dict] | None = None,
+    skipped_inner_trees: int = 0,
+) -> dict:
     cell = 0.25
 
     # 1. L0 一樓全域 0.25m 網格 [-126.0, +126.0] -> 1008 x 1008
@@ -4107,7 +5494,7 @@ def run_stage_d_verifications_and_distances(desks_meta: list[dict], ramps_meta: 
                         return (nr, nc)
         return (r, c)
 
-    # 2. L1 二樓統一 0.25m 網格 [-115.0, +115.0] -> 920 x 920（涵蓋 6 片屋 2F + 6 座高一層戶外中庭 + 12 座玻璃步橋！）
+    # 2. L1 二樓統一 0.25m 網格 [-115.0, +115.0] -> 920 x 920（涵蓋 6 片屋 2F + 6 座高一層戶外中庭 + 12 座玻璃步橋）
     l1_half = 115.0
     l1_n = int(round((l1_half * 2.0) / cell))
     l1_xs = -l1_half + (np.arange(l1_n, dtype=np.float32) + 0.5) * cell
@@ -4123,19 +5510,10 @@ def run_stage_d_verifications_and_distances(desks_meta: list[dict], ramps_meta: 
         w_phi = np.arctan2(dx_l, -dz_l) % (2.0 * math.pi)
         loc_deg = (np.degrees(w_phi - l_phi)) % 360.0
         l1_walkable_floor |= (rr_l >= BALCONY_R_IN) & (rr_l <= ROOM_R_OUT) & ~((loc_deg > 165.0) & (loc_deg < 195.0))
-    # (b) 6 座高一層戶外中庭圓形平台 + 緩坡頂部短接橋
+    # (b) 6 座高一層戶外中庭圓形平台 (R=14.0)
     for n_i in range(1, LOBE_COUNT + 1):
-        px, pz, n_phi = courtyard_center_xz(n_i)
+        px, pz, _ = courtyard_center_xz(n_i)
         l1_walkable_floor |= (np.hypot(l1_gx - px, l1_gz - pz) <= COURTYARD_RADIUS)
-        ang_top_local = (RAMP_START_DEG - RAMP_ARC_DEG) % 360.0
-        top_ph_w = n_phi + math.radians(ang_top_local)
-        mx_t = px + (COURTYARD_RADIUS + RAMP_GAP_FROM_PLAT * 0.5) * math.sin(top_ph_w)
-        mz_t = pz - (COURTYARD_RADIUS + RAMP_GAP_FROM_PLAT * 0.5) * math.cos(top_ph_w)
-        dx_t, dz_t = l1_gx - mx_t, l1_gz - mz_t
-        cp, sp = math.cos(top_ph_w), math.sin(top_ph_w)
-        lx_t = dx_t * cp + dz_t * sp
-        lz_t = dx_t * sp - dz_t * cp
-        l1_walkable_floor |= (np.abs(lx_t) <= RAMP_WIDTH * 0.5) & (np.abs(lz_t) <= RAMP_GAP_FROM_PLAT * 0.7)
     # (c) 12 座玻璃步橋橋板
     for k_i in range(1, LOBE_COUNT + 1):
         for is_a in (True, False):
@@ -4171,7 +5549,7 @@ def run_stage_d_verifications_and_distances(desks_meta: list[dict], ramps_meta: 
             _rasterize_colliders_onto_grid(ub, ugx, ugz, cx - u_half, cz - u_half, cell, yf + 0.06, yf + 1.85)
             upper_grids[(k_i, f_num)] = {"x_min": cx - u_half, "z_min": cz - u_half, "blocked": ub}
 
-    # 4. 跨樓層連通 BFS（從 spawn_1 出發，經 shaft_1..6、lift_ct_1..6、ramp_1..6 與二樓玻璃步橋）
+    # 4. 跨樓層連通 BFS（從 spawn_1 出發，經 shaft_1..6、lift_ct_1..6 與二樓玻璃步橋）
     sr, sc = _snap_rc(g_blocked, -g_half, -g_half, g_n, sp1_xz[0], sp1_xz[1])
     g_vis = np.zeros((g_n, g_n), dtype=bool)
     l1_vis = np.zeros((l1_n, l1_n), dtype=bool)
@@ -4188,7 +5566,10 @@ def run_stage_d_verifications_and_distances(desks_meta: list[dict], ramps_meta: 
                 g_vis[nr, nc] = True
                 qg.append((nr, nc))
 
-    # 收集跨層連接點 (shaft_1..6 + lift_ct_1..6 + ramp_1..6) 啟動 L1 與 L2/L3 BFS
+    # (A) 單獨驗證「平台與建築之間可由玻璃橋連通」（不使用 lift_ct_n，僅由 2F 室內經 12 座玻璃橋連通 6 座中庭平台！）
+    l1_bridge_only_vis = np.zeros((l1_n, l1_n), dtype=bool)
+    qb_only = deque()
+
     ql1 = deque()
     shaft_portals: dict[int, list[tuple[float, float, float, float]]] = {}
     for k_i in range(1, LOBE_COUNT + 1):
@@ -4202,33 +5583,32 @@ def run_stage_d_verifications_and_distances(desks_meta: list[dict], ramps_meta: 
             gr_p, gc_p = _snap_rc(g_blocked, -g_half, -g_half, g_n, sx_p, sz_p)
             if g_vis[gr_p, gc_p]:
                 lr_p, lc_p = _snap_rc(l1_blocked, -l1_half, -l1_half, l1_n, bx_p, bz_p)
-                if not l1_blocked[lr_p, lc_p] and not l1_vis[lr_p, lc_p]:
-                    l1_vis[lr_p, lc_p] = True
-                    ql1.append((lr_p, lc_p))
+                if not l1_blocked[lr_p, lc_p]:
+                    if not l1_vis[lr_p, lc_p]:
+                        l1_vis[lr_p, lc_p] = True
+                        ql1.append((lr_p, lc_p))
+                    if not l1_bridge_only_vis[lr_p, lc_p]:
+                        l1_bridge_only_vis[lr_p, lc_p] = True
+                        qb_only.append((lr_p, lc_p))
         shaft_portals[k_i] = plist
 
-    # 透過 6 條緩坡與 6 座戶外透明電梯連通一樓戶外與 L1 高一層中庭
-    ramp_links = []
+    while qb_only:
+        cr, cc = qb_only.popleft()
+        for dr, dc in dirs4:
+            nr, nc = cr + dr, cc + dc
+            if 0 <= nr < l1_n and 0 <= nc < l1_n and not l1_blocked[nr, nc] and not l1_bridge_only_vis[nr, nc]:
+                l1_bridge_only_vis[nr, nc] = True
+                qb_only.append((nr, nc))
+
+    # (B) 單獨驗證「中庭平台可由 lift_ct_n 到達」（不使用 shaft_k，僅由一樓戶外經 lift_ct_1..6 上達 6 座中庭平台！）
+    l1_lift_only_vis = np.zeros((l1_n, l1_n), dtype=bool)
+    ql_only = deque()
+
     lift_links = []
     for n_i in range(1, LOBE_COUNT + 1):
         px, pz, n_phi = courtyard_center_xz(n_i)
-        r_rmp_mid = COURTYARD_RADIUS + RAMP_GAP_FROM_PLAT + RAMP_WIDTH * 0.5
-        ang_top_local = (RAMP_START_DEG - RAMP_ARC_DEG) % 360.0
-        bot_ph = n_phi + math.radians(RAMP_START_DEG)
-        top_ph = n_phi + math.radians(ang_top_local)
-        bx_b, bz_b = px + r_rmp_mid * math.sin(bot_ph), pz - r_rmp_mid * math.cos(bot_ph)
-        tx_t, tz_t = px + (COURTYARD_RADIUS - 0.8) * math.sin(top_ph), pz - (COURTYARD_RADIUS - 0.8) * math.cos(top_ph)
-        ramp_links.append((n_i, bx_b, bz_b, tx_t, tz_t))
-        gr_b, gc_b = _snap_rc(g_blocked, -g_half, -g_half, g_n, bx_b, bz_b)
-        if g_vis[gr_b, gc_b]:
-            lr_t, lc_t = _snap_rc(l1_blocked, -l1_half, -l1_half, l1_n, tx_t, tz_t)
-            if not l1_blocked[lr_t, lc_t] and not l1_vis[lr_t, lc_t]:
-                l1_vis[lr_t, lc_t] = True
-                ql1.append((lr_t, lc_t))
-
         lf_phi = n_phi + math.radians(COURTYARD_LIFT_DEG_OFFSET)
         lx_lf, lz_lf = polar_cw_xz(COURTYARD_LIFT_R, lf_phi)
-        # 電梯地面入口 (向內退 1.6m) 與平台出口 (向平台中心退 1.8m)
         ux_ct, uz_ct = (px - lx_lf) / max(1e-6, math.hypot(px - lx_lf, pz - lz_lf)), (pz - lz_lf) / max(1e-6, math.hypot(px - lx_lf, pz - lz_lf))
         gx_l, gz_l = lx_lf - ux_ct * 1.7, lz_lf - uz_ct * 1.7
         cx_l, cz_l = lx_lf + ux_ct * 1.9, lz_lf + uz_ct * 1.9
@@ -4236,9 +5616,21 @@ def run_stage_d_verifications_and_distances(desks_meta: list[dict], ramps_meta: 
         gr_l, gc_l = _snap_rc(g_blocked, -g_half, -g_half, g_n, gx_l, gz_l)
         if g_vis[gr_l, gc_l]:
             lr_l, lc_l = _snap_rc(l1_blocked, -l1_half, -l1_half, l1_n, cx_l, cz_l)
-            if not l1_blocked[lr_l, lc_l] and not l1_vis[lr_l, lc_l]:
-                l1_vis[lr_l, lc_l] = True
-                ql1.append((lr_l, lc_l))
+            if not l1_blocked[lr_l, lc_l]:
+                if not l1_vis[lr_l, lc_l]:
+                    l1_vis[lr_l, lc_l] = True
+                    ql1.append((lr_l, lc_l))
+                if not l1_lift_only_vis[lr_l, lc_l]:
+                    l1_lift_only_vis[lr_l, lc_l] = True
+                    ql_only.append((lr_l, lc_l))
+
+    while ql_only:
+        cr, cc = ql_only.popleft()
+        for dr, dc in dirs4:
+            nr, nc = cr + dr, cc + dc
+            if 0 <= nr < l1_n and 0 <= nc < l1_n and not l1_blocked[nr, nc] and not l1_lift_only_vis[nr, nc]:
+                l1_lift_only_vis[nr, nc] = True
+                ql_only.append((nr, nc))
 
     while ql1:
         cr, cc = ql1.popleft()
@@ -4270,7 +5662,7 @@ def run_stage_d_verifications_and_distances(desks_meta: list[dict], ramps_meta: 
                         uv[nr, nc] = True
                         uq.append((nr, nc))
 
-    # 檢查 192 個 front_N、6 扇戶外門、6 條頸通道、12 扇二樓步橋玻璃門與緩坡／電梯是否全部可達
+    # 檢查 192 個 front_N、6 扇戶外門、6 條頸通道、12 扇二樓步橋玻璃門是否全部可達
     unreachable_items: list[str] = []
     for dm in desks_meta:
         fx, _, fz = dm["front"]
@@ -4304,39 +5696,109 @@ def run_stage_d_verifications_and_distances(desks_meta: list[dict], ramps_meta: 
             if not l1_vis[_snap_rc(l1_blocked, -l1_half, -l1_half, l1_n, ex_b, ez_b)]:
                 unreachable_items.append(f"exit_ct_{k_i}_{sfx}")
 
-    # 額外單獨驗證：在「關閉 shaft 與電梯，只走二樓玻璃步橋」時，二樓房間能否直接走到高一層戶外中庭中央！
-    bridge_walk_verified = True
+    # 驗證：(1) 中庭平台可由 lift_ct_n 到達、(2) 平台與建築之間可由 12 座玻璃橋連通
+    courtyard_via_lift_ok = True
+    courtyard_to_bldg_bridges_ok = True
     for n_i in range(1, LOBE_COUNT + 1):
         px, pz, _ = courtyard_center_xz(n_i)
-        if not l1_vis[_snap_rc(l1_blocked, -l1_half, -l1_half, l1_n, px + 4.2, pz)]:
-            bridge_walk_verified = False
+        ct_rc = _snap_rc(l1_blocked, -l1_half, -l1_half, l1_n, px + 4.2, pz)
+        if not l1_lift_only_vis[ct_rc]:
+            courtyard_via_lift_ok = False
+        if not l1_bridge_only_vis[ct_rc]:
+            courtyard_to_bldg_bridges_ok = False
+    for k_i in range(1, LOBE_COUNT + 1):
+        for is_a in (True, False):
+            (dx_b, dz_b), (ex_b, ez_b), _ = _courtyard_bridge_endpoints(k_i, is_a)
+            if not (
+                l1_bridge_only_vis[_snap_rc(l1_blocked, -l1_half, -l1_half, l1_n, dx_b, dz_b)]
+                and l1_bridge_only_vis[_snap_rc(l1_blocked, -l1_half, -l1_half, l1_n, ex_b, ez_b)]
+            ):
+                courtyard_to_bldg_bridges_ok = False
 
-    # 驗證 6 條緩坡下端 (ramp_1..6_bot) 與環城步道 (r=117.5m) 在 L0 0.25m 網格上可完全無阻礙連通！
-    ramp_bot_to_ring_walk_ok = True
-    for n_i, bx_b, bz_b, _, _ in ramp_links:
-        n_phi = math.radians(60.0 * (n_i - 1))
-        rw_x, rw_z = polar_cw_xz(RING_WALK_RADIUS, n_phi)
-        r_bot_rc = _snap_rc(g_blocked, -g_half, -g_half, g_n, bx_b, bz_b)
-        r_rw_rc = _snap_rc(g_blocked, -g_half, -g_half, g_n, rw_x, rw_z)
-        # 亦逐點抽檢 3m 連通步道中心線無任何障礙格點
-        pad_x = bx_b + math.cos(n_phi + math.radians(RAMP_START_DEG)) * 1.0
-        pad_z = bz_b + math.sin(n_phi + math.radians(RAMP_START_DEG)) * 1.0
-        dst_x, dst_z = polar_cw_xz(RING_WALK_RADIUS - RING_WALK_WIDTH * 0.5 + 0.30, n_phi)
-        line_clear = True
-        for s_chk in range(1, 20):
-            tc = s_chk / 20.0
-            cx_k = pad_x + (dst_x - pad_x) * tc
-            cz_k = pad_z + (dst_z - pad_z) * tc
-            cc_k = max(0, min(g_n - 1, int((cx_k + g_half) / cell)))
-            rr_k = max(0, min(g_n - 1, int((cz_k + g_half) / cell)))
-            if g_blocked[rr_k, cc_k]:
-                line_clear = False
+    # 驗證：(3) 六個凹口放射步道連通中庭平台基底／電梯入口與環城步道，且屋門短步道連通所有一樓戶外門
+    notch_radial_paths_ok = True
+    for n_i in range(1, LOBE_COUNT + 1):
+        _, _, n_ph = courtyard_center_xz(n_i)
+        for rv_chk in np.linspace(93.4, 117.5, 16).tolist():
+            rx_k, rz_k = polar_cw_xz(rv_chk, n_ph)
+            rc_k = _snap_rc(g_blocked, -g_half, -g_half, g_n, rx_k, rz_k)
+            cc_raw = max(0, min(g_n - 1, int((rx_k + g_half) / cell)))
+            rr_raw = max(0, min(g_n - 1, int((rz_k + g_half) / cell)))
+            if g_blocked[rr_raw, cc_raw] or (not g_vis[rc_k]):
+                notch_radial_paths_ok = False
                 break
-        if not (g_vis[r_bot_rc] and g_vis[r_rw_rc] and line_clear):
-            ramp_bot_to_ring_walk_ok = False
-            unreachable_items.append(f"ramp_{n_i}_bot_to_ring_walk")
+        for s_lr in (-1.0, 1.0):
+            for r_v, d_v in ((104.2, 1.1), (107.8, 12.5), (110.25, 30.0)):
+                bx_k, bz_k = polar_cw_xz(r_v, n_ph + math.radians(s_lr * d_v))
+                if not g_vis[_snap_rc(g_blocked, -g_half, -g_half, g_n, bx_k, bz_k)]:
+                    notch_radial_paths_ok = False
 
-    # 5. 外圈檢查（環城步道、單排細幹樹含樹冠、屋尖全息柱與建築外牆／罩內殼之最小間距）
+    # 驗證：(4) 所有凹口新物件 court_* 皆在外罩內殼之內（淨距 >=1m）且嚴格未進入任何禁區
+    lift_chk_pts = [polar_cw_xz(COURTYARD_LIFT_R, math.radians(60.0 * m + COURTYARD_LIFT_DEG_OFFSET)) for m in range(6)]
+    col_chk_pts = []
+    for n_i in range(1, LOBE_COUNT + 1):
+        px_c, pz_c, n_ph = courtyard_center_xz(n_i)
+        for r_cr, n_cols in ((4.2, 6), (8.4, 12), (12.6, 18)):
+            for ci in range(n_cols):
+                c_ph = n_ph + (2.0 * math.pi * ci) / float(n_cols)
+                col_chk_pts.append((px_c + r_cr * math.sin(c_ph), pz_c - r_cr * math.cos(c_ph)))
+    bridge_chk_pts = []
+    for k_i in range(1, LOBE_COUNT + 1):
+        for is_a in (True, False):
+            (dx_b, dz_b), (ex_b, ez_b), _ = _courtyard_bridge_endpoints(k_i, is_a)
+            bridge_chk_pts.extend([(dx_b, dz_b), (ex_b, ez_b)])
+    holo_chk_pts = [
+        polar_cw_xz(TIP_HOLO_RADIUS, math.radians(30.0 + 60.0 * m + off))
+        for m in range(6) for off in (-TIP_HOLO_OFFSET_DEG, TIP_HOLO_OFFSET_DEG)
+    ]
+
+    court_forbidden_violations: list[str] = []
+    for cp in (court_props_meta or []):
+        cat_c = cp["category"]
+        if cat_c in ("paving", "path"):
+            # 抽檢實體 Blender 網格頂點不進環城中央通行帶 [116,119] 且在內殼 R=124 內
+            obj_c = bpy.data.objects.get(cp["name"])
+            if obj_c and obj_c.data:
+                mw = obj_c.matrix_world
+                for v in obj_c.data.vertices:
+                    vw = mw @ v.co
+                    tx_v, ty_v, tz_v = float(vw.x), float(vw.z), float(-vw.y)
+                    rv = math.hypot(tx_v, tz_v)
+                    if rv >= DOME_INNER_RADIUS - 1.0 or (116.0 < rv < 119.0):
+                        court_forbidden_violations.append(f"{cp['name']}:dome_or_lane")
+                        break
+                    if cat_c == "paving":
+                        if any(math.hypot(tx_v - lx, tz_v - lz) < 4.0 for lx, lz in lift_chk_pts):
+                            court_forbidden_violations.append(f"{cp['name']}:lift_4m")
+                            break
+                        if any(math.hypot(tx_v - bx, tz_v - bz) < 3.0 for bx, bz in bridge_chk_pts):
+                            court_forbidden_violations.append(f"{cp['name']}:bridge_3m")
+                            break
+            continue
+
+        cx_p, cy_p, cz_p = cp["position"]
+        sx_p, sy_p, sz_p = cp["size"]
+        rad_eff = float(cp.get("crown_radius", max(sx_p, sz_p) * 0.35))
+        rr_p = math.hypot(cx_p, cz_p)
+        y_top_p = min(DOME_INNER_RADIUS - 1.5, cy_p + sy_p)
+        if math.sqrt(DOME_INNER_RADIUS ** 2 - y_top_p ** 2) - (rr_p + rad_eff) < 1.0:
+            court_forbidden_violations.append(f"{cp['name']}:dome_1m")
+        if (rr_p + rad_eff) > 116.0:
+            court_forbidden_violations.append(f"{cp['name']}:ring_lane")
+        if any(math.hypot(cx_p - lx, cz_p - lz) - rad_eff < 4.0 for lx, lz in lift_chk_pts):
+            court_forbidden_violations.append(f"{cp['name']}:lift_4m")
+        if any(math.hypot(cx_p - bx, cz_p - bz) - rad_eff < 3.0 for bx, bz in bridge_chk_pts):
+            court_forbidden_violations.append(f"{cp['name']}:bridge_3m")
+        if any(math.hypot(cx_p - clx, cz_p - clz) - rad_eff < 1.5 for clx, clz in col_chk_pts):
+            court_forbidden_violations.append(f"{cp['name']}:col_1_5m")
+        if any(math.hypot(cx_p - hx, cz_p - hz) - rad_eff < 1.5 for hx, hz in holo_chk_pts):
+            court_forbidden_violations.append(f"{cp['name']}:holo_1_5m")
+        if float(sdf_wall_np(cx_p, cz_p)) - rad_eff < 1.5 or float(sdf_flower_np(cx_p, cz_p)) - rad_eff < 1.5:
+            court_forbidden_violations.append(f"{cp['name']}:wall_or_roof_1_5m")
+
+    court_all_safe = len(court_forbidden_violations) == 0
+
+    # 5. 外圈檢查（環城步道、雙排樹含樹冠、步道豐富化物件、屋尖全息柱與建築外牆／屋簷尖端／罩內殼之最小間距）
     walk_in_edge = RING_WALK_RADIUS - RING_WALK_WIDTH * 0.5   # 115.5
     walk_out_edge = RING_WALK_RADIUS + RING_WALK_WIDTH * 0.5  # 119.5
     walk_min_clear_to_roof_tip = round(walk_in_edge - 112.0, 3)
@@ -4345,17 +5807,38 @@ def run_stage_d_verifications_and_distances(desks_meta: list[dict], ramps_meta: 
 
     min_tree_to_dome_3d = 999.0
     min_tree_to_wall = 999.0
+    min_inner_tree_to_wall = 999.0
+    min_inner_tree_to_roof_tip = 999.0
+
     for tr in TREES_JSON_RECORDS:
-        if tr["tag"] == "outer_ring":
+        if tr["tag"] in ("outer_ring", "inner_ring"):
             tx, ty, tz = tr["position"]
             cr = tr["crown_radius"]
             th = tr["height"]
             r_horiz = math.hypot(tx, tz)
-            # 樹頂冠層高度約 0.85*th 處罩內殼水平半徑 sqrt(124^2 - y^2)
             y_crown = min(DOME_INNER_RADIUS - 1.0, ty + th * 0.88)
             r_dome_at_crown = math.sqrt(DOME_INNER_RADIUS ** 2 - y_crown ** 2)
             min_tree_to_dome_3d = min(min_tree_to_dome_3d, r_dome_at_crown - (r_horiz + cr))
-            min_tree_to_wall = min(min_tree_to_wall, float(sdf_wall_np(tx, tz)) - 0.25)
+            min_tree_to_wall = min(min_tree_to_wall, float(sdf_wall_np(tx, tz)) - cr)
+            if tr["tag"] == "inner_ring":
+                min_inner_tree_to_wall = min(min_inner_tree_to_wall, float(sdf_wall_np(tx, tz)) - cr)
+                min_inner_tree_to_roof_tip = min(min_inner_tree_to_roof_tip, float(sdf_flower_np(tx, tz)) - cr)
+
+    ring_props_lane_clear = True
+    ring_props_inside_dome = True
+    for rp in (ring_props_meta or []):
+        rx_p, ry_p, rz_p = rp["position"]
+        sx_p, sy_p, sz_p = rp["size"]
+        r_c = math.hypot(rx_p, rz_p)
+        half_rad = sz_p * 0.5
+        if rp["side"] == "inner" and (r_c + half_rad) > 116.0:
+            ring_props_lane_clear = False
+        if rp["side"] == "outer" and (r_c - half_rad) < 119.0:
+            ring_props_lane_clear = False
+        y_top = min(DOME_INNER_RADIUS - 1.0, ry_p + sy_p)
+        r_dm = math.sqrt(DOME_INNER_RADIUS ** 2 - y_top ** 2)
+        if (r_c + max(half_rad, sx_p * 0.15)) >= r_dm:
+            ring_props_inside_dome = False
 
     min_holo_to_wall = 999.0
     min_holo_to_dome = 999.0
@@ -4373,13 +5856,21 @@ def run_stage_d_verifications_and_distances(desks_meta: list[dict], ramps_meta: 
         "ring_walk_min_clearance_to_inner_dome_m": walk_min_clear_to_dome,
         "outer_trees_min_3d_clearance_to_inner_dome_m": round(min_tree_to_dome_3d, 3),
         "outer_trees_min_clearance_to_glass_wall_m": round(min_tree_to_wall, 3),
+        "inner_trees_min_clearance_to_glass_wall_m": round(min_inner_tree_to_wall, 3) if min_inner_tree_to_wall < 900 else None,
+        "inner_trees_min_clearance_to_roof_tip_m": round(min_inner_tree_to_roof_tip, 3) if min_inner_tree_to_roof_tip < 900 else None,
+        "inner_trees_skipped_for_lt_1_5m_clearance": skipped_inner_trees,
+        "ring_props_central_3m_lane_clear": ring_props_lane_clear,
+        "ring_props_inside_inner_dome": ring_props_inside_dome,
         "tip_holo_min_clearance_to_glass_wall_m": round(min_holo_to_wall, 3),
         "tip_holo_min_clearance_to_inner_dome_m": round(min_holo_to_dome, 3),
         "all_strictly_between_wall_and_dome": (
             walk_min_clear_to_roof_tip > 0.0
             and walk_min_clear_to_dome > 0.0
             and min_tree_to_dome_3d > 0.0
-            and min_tree_to_wall > 0.0
+            and min_tree_to_wall >= 1.5
+            and (min_inner_tree_to_roof_tip >= 1.5)
+            and ring_props_lane_clear
+            and ring_props_inside_dome
             and min_holo_to_wall > 0.0
             and min_holo_to_dome > 0.0
         ),
@@ -4535,11 +6026,14 @@ def run_stage_d_verifications_and_distances(desks_meta: list[dict], ramps_meta: 
         "grid_cell_m": cell,
         "all_192_fronts_and_doors_reachable": len(unreachable_items) == 0,
         "unreachable_items": unreachable_items,
-        "footbridge_2f_to_courtyard_walk_verified": bridge_walk_verified,
-        "ramp_bot_to_ring_walk_reachable": ramp_bot_to_ring_walk_ok,
+        "courtyard_reachable_via_lift_ct_n": courtyard_via_lift_ok,
+        "courtyard_to_building_via_bridges_verified": courtyard_to_bldg_bridges_ok,
+        "notch_radial_paths_connect_courtyard_and_ring_walk": notch_radial_paths_ok,
+        "court_garden_all_inside_dome_and_outside_forbidden_zones": court_all_safe,
+        "court_forbidden_violations": court_forbidden_violations,
+        "footbridge_2f_to_courtyard_walk_verified": courtyard_to_bldg_bridges_ok,
         "dome_no_shadow_verified": dome_shadow_verified,
         "outer_ring_verification": outer_ring_report,
-        "ramps_verification": ramps_meta,
         "distance_summary": {
             "max_horizontal_m": round(max(horiz_vals), 2) if horiz_vals else 0.0,
             "mean_horizontal_m": round(float(np.mean(horiz_vals)), 2) if horiz_vals else 0.0,
@@ -4572,11 +6066,8 @@ def main() -> None:
     BLEND_OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     GLB_OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     MARKERS_OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    PUBLIC_MARKERS_OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     TREES_OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-
-    global SHARED_COLLIDER_BOX_MESH, SHARED_COLLIDER_CYL_MESH
-    SHARED_COLLIDER_BOX_MESH = None
-    SHARED_COLLIDER_CYL_MESH = None
 
     reset_scene_idempotent()
 
@@ -4600,12 +6091,18 @@ def main() -> None:
 
     # --- Stage C (包含 A, B) ---
     lights_meta: list[dict] = []
-    ramps_meta: list[dict] = []
+    ring_props_meta: list[dict] = []
+    court_props_meta: list[dict] = []
+    court_shrub_records: list[dict] = []
+    skipped_inner_trees = 0
     max_tris_per_tree = 0
     if stage in ("C", "D"):
         c_info = build_stage_c_outdoor_world()
         lights_meta = c_info["lights"]
-        ramps_meta = c_info["ramps"]
+        ring_props_meta = c_info.get("ring_props", [])
+        court_props_meta = c_info.get("court_props", [])
+        court_shrub_records = c_info.get("court_shrubs", [])
+        skipped_inner_trees = c_info.get("skipped_inner_trees_clearance_lt_1_5m", 0)
         max_tris_per_tree = c_info["max_tris_per_tree"]
 
     tri_and_draw_stats = finalize_floors_and_stage_merges(stage)
@@ -4613,7 +6110,9 @@ def main() -> None:
     connectivity_report: dict = {}
     if stage == "D" and desks_meta:
         sp1_pt = tuple(spawns_meta.get("spawn_1", [14.0, 0.0, -27.0]))
-        connectivity_report = run_stage_d_verifications_and_distances(desks_meta, ramps_meta, (sp1_pt[0], sp1_pt[2]))
+        connectivity_report = run_stage_d_verifications_and_distances(
+            desks_meta, (sp1_pt[0], sp1_pt[2]), ring_props_meta, court_props_meta, skipped_inner_trees
+        )
 
     preview_files = render_stage_previews(stage, contour_poly)
 
@@ -4637,6 +6136,8 @@ def main() -> None:
     glb_bytes = GLB_OUT_PATH.stat().st_size
     p5_ratio = round(P5_IMAC_SIZE_UNITS[1] / P5_FAIRY_HEIGHT_UNITS, 3)
     three_ratio = round(IMAC_G3_SIZE[1] / THREE_FAIRY_HEIGHT_M, 3)
+    ring_shrub_cnt = sum(1 for t in TREES_JSON_RECORDS if t.get("variant") == 3)
+    total_shrub_cnt = ring_shrub_cnt + len(court_shrub_records)
 
     payload = {
         "stage": stage,
@@ -4657,6 +6158,7 @@ def main() -> None:
             "p5_imac_to_fairy_height_ratio_1080p_max_scale_1_68": round(p5_ratio * 1.68, 3),
             "three_fairy_height_m": THREE_FAIRY_HEIGHT_M,
             "three_imac_real_size_m_w_h_d": list(IMAC_G3_SIZE),
+            "three_imac_real_size_m_w_h_d_note": "real iMac G3 meters",
             "three_imac_to_fairy_height_ratio": three_ratio,
             "relative_ratio_increase_vs_p5_unscaled": round(three_ratio / p5_ratio, 2),
         },
@@ -4667,15 +6169,22 @@ def main() -> None:
         "zones": zones_json,
         "lights_count": len(lights_meta),
         "lights": lights_meta,
-        "ramps": ramps_meta,
+        "ring_props_count": len(ring_props_meta),
+        "ring_props": ring_props_meta,
+        "court_props_count": len(court_props_meta),
+        "court_props": court_props_meta,
         "desks_count": len(desks_meta),
         "desks": desks_meta,
+        "colliders_count": len(COLLIDER_JSON_RECORDS),
+        "colliders": COLLIDER_JSON_RECORDS,
         "performance_and_triangles": {
             **tri_and_draw_stats,
             "procedural_textures_count": len(textures),
             "tree_count": len(TREES_JSON_RECORDS),
+            "shrub_count": total_shrub_cnt,
+            "court_shrub_count": len(court_shrub_records),
             "max_tris_per_tree": max_tris_per_tree,
-            "collider_count": len(COLLIDER_RECORDS),
+            "collider_count": len(COLLIDER_JSON_RECORDS),
             "glb_size_bytes": glb_bytes,
             "glb_size_mb": round(glb_bytes / (1024.0 * 1024.0), 3),
             "previews": preview_files,
@@ -4683,11 +6192,23 @@ def main() -> None:
         "connectivity_and_distances": connectivity_report,
     }
 
-    with open(MARKERS_OUT_PATH, "w", encoding="utf-8") as fp:
-        json.dump(payload, fp, ensure_ascii=False, indent=2)
+    markers_json_text = json.dumps(payload, ensure_ascii=False, indent=2)
+    MARKERS_OUT_PATH.write_text(markers_json_text, encoding="utf-8")
+    PUBLIC_MARKERS_OUT_PATH.write_text(markers_json_text, encoding="utf-8")
 
     with open(TREES_OUT_PATH, "w", encoding="utf-8") as fp:
-        json.dump({"enable_nature": ENABLE_NATURE, "count": len(TREES_JSON_RECORDS), "trees": TREES_JSON_RECORDS}, fp, ensure_ascii=False, indent=2)
+        json.dump(
+            {
+                "enable_nature": ENABLE_NATURE,
+                "count": len(TREES_JSON_RECORDS),
+                "shrub_count": total_shrub_cnt,
+                "trees": TREES_JSON_RECORDS,
+                "court_shrubs": court_shrub_records,
+            },
+            fp,
+            ensure_ascii=False,
+            indent=2,
+        )
 
     print(f"=== [alba aero] Stage {stage} Summary ===")
     print(json.dumps(payload["performance_and_triangles"], ensure_ascii=False, indent=2))
