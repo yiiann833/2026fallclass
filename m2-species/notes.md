@@ -1,6 +1,6 @@
 # M2 物種 筆記
 
-> 以下內容整理自 `aerae-dome-course-docs/`（After the Dome｜空靈 Aerae 專案文件），依本站主題歸類。
+> 以下內容整理自 `aerae-dome-course-docs2/`（After the Dome｜空靈 Aerae 專案文件），依本站主題歸類。
 
 
 <!-- 來源：README.md -->

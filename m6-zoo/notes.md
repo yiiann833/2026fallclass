@@ -1,6 +1,6 @@
 # M6 開園 筆記
 
-> 以下內容整理自 `aerae-dome-course-docs/`（After the Dome｜空靈 Aerae 專案文件），依本站主題歸類。
+> 以下內容整理自 `aerae-dome-course-docs2/`（After the Dome｜空靈 Aerae 專案文件），依本站主題歸類。
 
 
 <!-- 來源：README.md -->
@@ -11,7 +11,7 @@
 - 線上試玩：https://yiiann833.github.io/aerae-dome/
 - 原始碼：https://github.com/yiiann833/aerae-dome
 - 作者（筆名）：yiiann
-- 簡報：見課程提交的 After the Dome 簡報（16 頁）
+- 簡報：After the Dome 發表簡報（9 頁，含講稿）
 
 ### 文件索引
 

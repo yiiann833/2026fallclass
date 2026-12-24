@@ -25,7 +25,7 @@
 |------|------|
 | 工具 | Claude Code |
 | 日期 | 2026-12-24 |
-| prompt 摘要 | 把 `aerae-dome-course-docs` 資料夾的專案文件分類整理進 m0–m6 各站的 `notes.md`；在 m6 做一個連到線上試玩的入口頁 |
+| prompt 摘要 | 把 `aerae-dome-course-docs` 資料夾的專案文件分類整理進 m0–m6 各站的 `notes.md`；在 m6 做一個連到線上試玩的入口頁；之後把更新版 `aerae-dome-course-docs2` 的新增故事內容併入 `m1-world/notes.md`，並更新各站來源名稱 |
 | 採用範圍 | AI 依各站主題分配文件段落（內容是我自己的原文，未改寫），並產生 `m6-zoo/index.html`（標題列＋全螢幕按鈕＋嵌入線上版 iframe）；分類與頁面由我檢查確認 |
 
 ## 課前準備與物種日誌

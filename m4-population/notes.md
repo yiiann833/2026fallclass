@@ -1,6 +1,6 @@
 # M4 族群 筆記
 
-> 以下內容整理自 `aerae-dome-course-docs/`（After the Dome｜空靈 Aerae 專案文件），依本站主題歸類。
+> 以下內容整理自 `aerae-dome-course-docs2/`（After the Dome｜空靈 Aerae 專案文件），依本站主題歸類。
 
 
 <!-- 來源：02-world-and-rules.md（模擬規則） -->
