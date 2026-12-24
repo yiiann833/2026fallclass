@@ -50,3 +50,27 @@ A 讀完所有未上鎖桌 → F1–F11、F13、F14，F12／F15 未解；B 依�
 
 ### 設計取捨
 故事要的不是災難，而是溫柔的遺憾：沒有人是故意不回來的。
+
+<!-- 2026-12-24 補充，AI 協助搜尋 -->
+## 參考來源
+
+> 這些來源是 2026-12-24 用 Claude Code 補找的，不是當初設計世界時的依據。重點由 AI 整理，引用前要回原始出處查證。
+
+1. [An Earth Without People](https://www.scientificamerican.com/article/an-earth-without-people/)（Scientific American 訪談）
+   - 重點：停電後抽水機會停，紐約地鐵 48 小時內大量淹水，之後鋼柱鏽蝕、建築倒塌。
+   - 對應：反面對照。穹頂城市一百年後還完好，靠的是電網和維護沒有停。
+2. [What Went Wrong?（Biosphere 2）](https://biology.kenyon.edu/slonc/bio3/2000projects/carroll_d_walker_e/whatwentwrong.html)（Kenyon College 生物系網站，2000 年學生專題）
+   - 重點：密閉環境裡的二氧化碳和混凝土牆起反應，氧氣因此補不回來。延伸閱讀：[維基百科 Biosphere 2](https://en.wikipedia.org/wiki/Biosphere_2)，記錄氧氣 16 個月內從 20.9% 降到 14.5%。
+   - 對應：封閉的穹頂世界。
+3. [A 1960s Plan to Cover Midtown Manhattan With a Giant Geodesic Dome](https://www.6sqft.com/check-out-this-1960s-plan-to-cover-midtown-manhattan-with-a-giant-geodesic-dome/)（6sqft）
+   - 重點：富勒（Buckminster Fuller）提議用約 3 公里的穹頂罩住曼哈頓中城，調節天氣、減少空污。
+   - 對應：恆溫 26 度、不下雨的穹頂城市。
+4. [Long-term census data reveal abundant wildlife populations at Chernobyl](https://www.osti.gov/pages/biblio/1251747-long-term-census-data-reveal-abundant-wildlife-populations-chernobyl)（期刊論文，OSTI）
+   - 重點：車諾比禁區的大型哺乳類數量和附近保護區相近，狼多出 7 倍以上。（取自搜尋到的論文摘要，待查證）
+   - 對應：穹頂外面其實早就沒事。
+5. [The RoboBee flies solo](https://seas.harvard.edu/news/robobee-flies-solo)（哈佛大學）
+   - 重點：259 毫克的拍翅機器人靠太陽能板飛行，但需要約 3 倍的陽光強度。
+   - 對應：會飛、靠光充電的 Aerae。
+6. [Elites and Panic: More to Fear than Fear Itself](https://www.start.umd.edu/publication/elites-and-panic-more-fear-fear-itself)（論文介紹頁，馬里蘭大學 START）
+   - 重點：研究掌權者害怕民眾恐慌的現象。
+   - 對應：議會怕三千人堵在北門，所以不公開 N-07 訊號。
